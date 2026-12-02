@@ -39,14 +39,25 @@
       </ul>
     </div>
 
+    {% if not nmap_available %}
+    {# nmap 不可用：给出可操作提示（装 nmap 的指引 / 改用不依赖 nmap 的模式），
+       而不是让用户面对一个没有说明的 failed。绝不把失败伪装成成功。 #}
+    <div class="banner banner--warn" role="note" id="nmap-banner">
+      <strong class="banner-title">{{ t('app.scan.nmap_missing_title') }}</strong>
+      <p>{{ tf('app.scan.nmap_missing_detail', reason=nmap_reason) }}</p>
+    </div>
+    {% endif %}
+
     <div class="field">
       <label class="field-label" for="scan-mode">{{ t('app.scan.mode_label') }}</label>
       <select class="select" id="scan-mode" name="scan_mode">
-        <option value="full">{{ t('app.scan.mode_full') }}</option>
-        <option value="asset">{{ t('app.scan.mode_asset') }}</option>
-        <option value="vuln">{{ t('app.scan.mode_vuln') }}</option>
+        {% for mode in scan_modes %}
+        <option value="{{ mode.value }}" data-allowed="{{ '1' if mode.allowed else '0' }}"
+                data-hint="{{ mode.hint }}">{{ mode.label }}</option>
+        {% endfor %}
       </select>
       <p class="field-hint">{{ t('app.scan.mode_hint') }}</p>
+      <p class="field-hint is-warn" id="nmap-mode-hint" hidden></p>
     </div>
 
     <div class="field">
@@ -136,6 +147,26 @@
   const intervalInput = document.getElementById("scan-interval");
   const ownershipCheckbox = document.getElementById("confirm-ownership");
   const startButton = document.getElementById("start-scan-button");
+  const nmapModeHint = document.getElementById("nmap-mode-hint");
+
+  // nmap 预检：选了依赖 nmap 的模式但本机没有 nmap → 禁用「开始扫描」并说明原因。
+  // 只禁用 + 说明，**不会**把本该失败的扫描伪装成成功。
+  let scanRunning = false;
+
+  function applyModeAvailability() {
+    const option = modeSelect.options[modeSelect.selectedIndex];
+    if (!option) return;
+    const allowed = option.dataset.allowed === "1";
+    const hint = option.dataset.hint || "";
+    if (nmapModeHint) {
+      nmapModeHint.textContent = hint;
+      nmapModeHint.hidden = !hint;
+    }
+    startButton.disabled = scanRunning || !allowed;
+  }
+
+  modeSelect?.addEventListener("change", applyModeAvailability);
+  applyModeAvailability();
   const scanError = document.getElementById("scan-error");
   const statusPill = document.getElementById("scan-status-pill");
   const progressBar = document.getElementById("scan-progress-bar");
@@ -272,7 +303,8 @@
         const data = parseEventPayload(event);
         renderProgress(data);
         setPill(window.t("app.scan.done"), "is-ok");
-        startButton.disabled = false;
+        scanRunning = false;
+        applyModeAvailability();
         startButton.textContent = window.t("app.scan.start");
         if (data.status === "completed" || data.status === "partial") {
           actions.hidden = false;
@@ -287,7 +319,8 @@
         source.close();
         const data = parseEventPayload(event);
         setPill(window.t("app.scan.failed"), "is-bad");
-        startButton.disabled = false;
+        scanRunning = false;
+        applyModeAvailability();
         startButton.textContent = window.t("app.scan.start");
         appendFeed(window.t("dashboard.timeout_detail"), "", false);
         resolve(data);
@@ -339,6 +372,7 @@
       return;
     }
 
+    scanRunning = true;
     startButton.disabled = true;
     startButton.textContent = window.t("dashboard.submitting");
     setPill(window.t("app.scan.running"), "is-running");
@@ -363,7 +397,8 @@
     } catch (error) {
       setPill(window.t("app.scan.failed"), "is-bad");
       appendFeed(error.message, "", false);
-      startButton.disabled = false;
+      scanRunning = false;
+      applyModeAvailability();
       startButton.textContent = window.t("app.scan.start");
     }
   });

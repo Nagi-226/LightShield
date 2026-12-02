@@ -250,7 +250,12 @@
       "feed_meta": "ports {ports} · findings {findings} · {elapsed}s",
       "feed_tick": "Scan in progress",
       "err_concurrency": "Concurrency must be between 1 and {max}",
-      "err_interval": "Request interval must be at least {min} seconds"
+      "err_interval": "Request interval must be at least {min} seconds",
+      "nmap_missing_title": "nmap is not available",
+      "nmap_missing_detail": "nmap was not detected ({reason}). Full scan and asset scan depend on nmap: install nmap (https://nmap.org) and put it on PATH; or switch to Vulnerability scan, which does not need nmap.",
+      "nmap_available": "nmap available: {version}",
+      "nmap_required": "This mode needs nmap, which is not installed ({reason}). Install nmap (https://nmap.org) and put it on PATH; or pick a scan type that does not need nmap: {quick_types}.",
+      "mode_without_nmap": "nmap is not installed, but this mode does not need it — you can start right away. (Available scan types: {quick_types})"
     },
     "findings": {
       "title": "Findings",
@@ -331,7 +336,10 @@
       "resources_title": "Resource usage",
       "res_flash": "Flash",
       "res_heap": "Heap",
-      "res_psram": "PSRAM"
+      "res_psram": "PSRAM",
+      "source_real": "Board report",
+      "source_mock": "Sample data",
+      "source_scan": "Source scan"
     },
     "history": {
       "title": "History",

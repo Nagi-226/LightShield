@@ -250,7 +250,12 @@
       "feed_meta": "端口 {ports} · 发现 {findings} · {elapsed}s",
       "feed_tick": "扫描进行中",
       "err_concurrency": "并发数必须在 1 到 {max} 之间",
-      "err_interval": "请求间隔不得低于 {min} 秒"
+      "err_interval": "请求间隔不得低于 {min} 秒",
+      "nmap_missing_title": "nmap 不可用",
+      "nmap_missing_detail": "未检测到 nmap（{reason}）。全量扫描与资产扫描依赖 nmap：请先安装 nmap（https://nmap.org）并加入 PATH；或改用「漏洞扫描」模式，它不依赖 nmap，可以立即开始。",
+      "nmap_available": "nmap 可用：{version}",
+      "nmap_required": "当前模式依赖 nmap，但本机未安装（{reason}）。请安装 nmap（https://nmap.org）并加入 PATH；或改用不依赖 nmap 的扫描类型：{quick_types}。",
+      "mode_without_nmap": "本机未安装 nmap，但当前模式不依赖 nmap，可以直接开始。（可用的扫描类型：{quick_types}）"
     },
     "findings": {
       "title": "结果",
@@ -331,7 +336,10 @@
       "resources_title": "资源水位",
       "res_flash": "Flash",
       "res_heap": "Heap",
-      "res_psram": "PSRAM"
+      "res_psram": "PSRAM",
+      "source_real": "板端上报",
+      "source_mock": "示例数据",
+      "source_scan": "来源扫描"
     },
     "history": {
       "title": "历史",

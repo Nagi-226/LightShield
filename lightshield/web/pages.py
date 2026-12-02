@@ -36,13 +36,28 @@ from urllib.parse import urlparse
 
 from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
 
+from lightshield.device.ingest import latest_device_report, security_rows
+
+# 从**具体模块**导入，不要从包 `lightshield.repository` 导入名字：
+# 该包的 `__init__.py` 历史上只写了 `__all__` 而没有实际 import，
+# 且 tests/test_interface_compliance.py 的导入检查按目录/文件判定模块是否存在，
+# `from lightshield.repository import get_repository` 会被判成"模块不存在"。
+from lightshield.repository.base import get_repository
+from lightshield.scanners.nmap_availability import (
+    evaluate_scan_mode,
+    mode_requires_nmap,
+    probe_nmap,
+)
 from lightshield.utils.constants import (
     MAX_CONCURRENT_SCANS,
     MAX_TARGETS_PER_SESSION,
     MIN_SCAN_INTERVAL,
 )
 from lightshield.web.i18n import LANG_SESSION_KEY, normalize_locale, translate
-from lightshield.web.mock_devices import mock_device_payload, mock_device_rows, mock_device_summary
+from lightshield.web.mock_devices import (
+    mock_device_payload,
+    mock_device_summary,
+)
 
 pages_bp = Blueprint("pages", __name__)
 
@@ -340,14 +355,39 @@ def dashboard():
 
 @pages_bp.route("/scan")
 def scan_page():
-    """扫描页：目标输入 + 扫描配置 + SSE 实时进度。"""
+    """扫描页：目标输入 + 扫描配置 + SSE 实时进度。
+
+    启动前先探测 nmap 可用性（``lightshield.scanners.nmap_availability``），
+    不可用时给出**可操作提示**：装 nmap 的指引，或改用不依赖 nmap 的扫描模式。
+    这里只做**提示与禁用**，不静默把失败改成成功。
+    """
     if "user" not in session:
         return redirect(url_for("pages.index"))
 
     config = current_app.config["LIGHTSHIELD_CONFIG"]
+    availability = probe_nmap(getattr(config, "nmap_path", "nmap"))
+
+    scan_modes = []
+    for mode in ("full", "asset", "vuln"):
+        decision = evaluate_scan_mode(mode, availability)
+        scan_modes.append(
+            {
+                "value": mode,
+                "label": translate(f"app.scan.mode_{mode}"),
+                "requires_nmap": mode_requires_nmap(mode),
+                "allowed": decision.allowed,
+                "reason": decision.reason,
+                "hint": _fmt(decision.hint_key, **decision.hint_params) if decision.hint_key else "",
+            }
+        )
+
     return render_template(
         "scan.html",
         compliance=_compliance_block(config),
+        scan_modes=scan_modes,
+        nmap_available=availability.available,
+        nmap_version=availability.version,
+        nmap_reason=availability.reason,
         show_nav=True,
         username=session.get("user", "?"),
     )
@@ -488,15 +528,32 @@ pages_bp.add_url_rule("/harden", endpoint="harden_home", view_func=harden_page)
 def devices_page():
     """设备页：板端安全基线自查。
 
-    数据来源目前是 mock（``lightshield/web/_mock_devices.py``），
-    TODO: 后端接入后替换为真实接口。
+    数据来源优先级：
+      1. **仓库里的真实板端上报**（经 ``lightshield.device.ingest`` 入库）；
+      2. 仓库里没有上报时，回落到示例数据（``lightshield/web/mock_devices.py``）。
+
+    三态判定（true→pass / false→fail / null→na）由 ingest 模块统一提供，
+    示例数据与真实数据走同一条判定逻辑。
     """
     if "user" not in session:
         return redirect(url_for("pages.index"))
 
-    payload = mock_device_payload()
-    device = payload["device"]
-    resources = device.get("resources", {})
+    config = current_app.config["LIGHTSHIELD_CONFIG"]
+
+    source = "mock"
+    scan_id = ""
+    device = mock_device_payload()["device"]
+    try:
+        repo = get_repository("sqlite", db_url=config.db_url or "data/lightshield.db")
+        found = latest_device_report(repo)
+    except Exception:  # 仓库不可用不应让整页 500
+        found = None
+    if found is not None:
+        scan_id, device = found
+        source = "real"
+
+    security = device.get("security") or {}
+    resources = device.get("resources") or {}
 
     flash_used = int(resources.get("flash_used", 0))
     flash_slot = int(resources.get("flash_slot", 0))
@@ -505,7 +562,12 @@ def devices_page():
     heap_free = int(resources.get("heap_free", 0))
     psram_free = int(resources.get("psram_free", 0))
 
-    summary = dict(mock_device_summary())
+    rows = security_rows(security)
+    summary: dict[str, Any] = {
+        "failing": sum(1 for row in rows if row["state"] == "fail"),
+        "na": sum(1 for row in rows if row["state"] == "na"),
+        "total": len(rows),
+    }
     summary["label"] = (
         _fmt("app.devices.failing", count=summary["failing"]) if summary["failing"] else translate("app.devices.all_ok")
     )
@@ -513,8 +575,10 @@ def devices_page():
     return render_template(
         "devices.html",
         device=device,
-        rows=mock_device_rows(),
+        rows=rows,
         summary=summary,
+        source=source,
+        source_scan_id=scan_id,
         flash_used=_fmt_bytes(flash_used),
         flash_slot=_fmt_bytes(flash_slot),
         flash_pct=flash_pct,

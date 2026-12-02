@@ -18,6 +18,8 @@ lightshield/adapters/base.py
 lightshield/adapters/msf_adapter.py
 lightshield/adapters/nmap_adapter.py
 lightshield/adapters/nuclei_adapter.py
+lightshield/device/__init__.py
+lightshield/device/ingest.py
 lightshield/harden/__init__.py
 lightshield/harden/base.py
 lightshield/harden/closed_loop.py
@@ -41,6 +43,7 @@ lightshield/sandbox/docker_executor.py
 lightshield/sandbox/host_executor.py
 lightshield/scanners/__init__.py
 lightshield/scanners/component_checker.py
+lightshield/scanners/nmap_availability.py
 lightshield/scanners/port_scanner.py
 lightshield/scanners/weak_password.py
 lightshield/scanners/web_vuln_scanner.py

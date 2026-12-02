@@ -8,3 +8,15 @@ v2.0.0：PostgreSQL + Redis 缓存，SaaS 多租户。
 """
 
 __all__ = ["ScanRepository", "JsonFileRepository", "SqliteRepository", "get_repository"]
+
+# 这里必须有**实际导入**：`__all__` 只声明名字，不会把名字绑进模块命名空间。
+# 曾经的坑：`__all__` 列了 `get_repository` 却没有对应 import，于是
+#   from lightshield.repository import get_repository
+# 直接 ImportError，而 `__all__` 看上去一切正常，排查时极易误判成"名字写错了"。
+# `sqlite_repo` 仅依赖标准库 sqlite3，随包导入无额外开销。
+from lightshield.repository.base import (  # noqa: E402
+    JsonFileRepository,
+    ScanRepository,
+    get_repository,
+)
+from lightshield.repository.sqlite_repo import SqliteRepository  # noqa: E402

@@ -97,6 +97,15 @@
   opacity: 0.5;
 }
 
+.app-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+  margin-top: auto;
+  padding-top: var(--sp-4);
+}
+
 .app-topbar {
   position: sticky;
   top: 0;
@@ -199,6 +208,66 @@
 
 .stat-tile__delta.is-negative {
   color: var(--danger);
+}
+
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0 0 0 var(--sp-4);
+  list-style: none;
+}
+
+.timeline::before {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 3px;
+  width: 1px;
+  content: "";
+  background: var(--border-subtle);
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 5px;
+  left: calc(-1 * var(--sp-4));
+  width: 7px;
+  height: 7px;
+  background: var(--brand);
+  border-radius: 50%;
+}
+
+.timeline-dot--harden {
+  background: var(--warn);
+}
+
+.timeline-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timeline-title {
+  overflow-wrap: anywhere;
+}
+
+.timeline-meta {
+  color: var(--text-tertiary);
+}
+
+.timeline-link {
+  align-self: flex-start;
 }
 
 .empty-state {

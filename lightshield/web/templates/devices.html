@@ -40,7 +40,16 @@
       <span class="status-pill {% if summary.failing %}is-warn{% else %}is-ok{% endif %}">
         {{ summary.label }}
       </span>
+      <span class="status-pill {% if source == 'real' %}is-ok{% else %}is-running{% endif %}">
+        {% if source == 'real' %}{{ t('app.devices.source_real') }}{% else %}{{ t('app.devices.source_mock') }}{% endif %}
+      </span>
     </div>
+
+    {% if source == 'real' and source_scan_id %}
+    <p class="devices-meta">
+      <span>{{ t('app.devices.source_scan') }} <strong class="mono-cell">{{ source_scan_id }}</strong></span>
+    </p>
+    {% endif %}
 
     <p class="devices-meta">
       <span>{{ t('app.devices.fw') }} <strong class="mono-cell">{{ device.fw_version }}</strong></span>

@@ -186,9 +186,24 @@ def create_app(config: LightShieldConfig | None = None) -> Flask:
         - app_version: 取自 lightshield.__version__（页脚版本不再硬编码）
         """
         lang = resolve_locale()
+
+        def _tf(key: str, **kwargs: object) -> str:
+            """带占位符插值的翻译（对应前端 JS 的 ``window.tf``）。
+
+            词条里可以写 ``{reason}`` 这类占位符。用逐项 ``replace`` 而不是
+            ``str.format`` —— 词条里若出现其它花括号（如 JSON 示例、正则）时
+            ``format`` 会抛 ``KeyError``/``ValueError``，而这里只替换明确给定的键，
+            未匹配的占位符原样保留，永不抛错。
+            """
+            text = translate(key, lang)
+            for name, value in kwargs.items():
+                text = text.replace("{" + name + "}", str(value))
+            return text
+
         return {
             "csrf_token": generate_csrf_token,
             "t": lambda key: translate(key, lang),
+            "tf": _tf,
             "current_lang": lang,
             "locale_dir": locale_meta(lang).get("dir", "ltr"),
             "i18n_map": flatten_for_js(lang),

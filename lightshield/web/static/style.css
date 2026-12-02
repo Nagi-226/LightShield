@@ -336,7 +336,7 @@ label {
   font-weight: 700;
 }
 
-input,
+input:not([type="checkbox"]):not([type="radio"]),
 select {
   width: 100%;
   min-height: 2.9rem;
@@ -349,7 +349,7 @@ select {
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease, color 0.3s ease;
 }
 
-input:focus,
+input:not([type="checkbox"]):not([type="radio"]):focus,
 select:focus {
   border-color: var(--brand);
   background: var(--field-bg-focus);

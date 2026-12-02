@@ -1,9 +1,15 @@
-"""设备自查模块 —— **前端 mock 数据**。
+"""设备自查的**示例数据**（mock）。
 
-TODO: 后端接入后替换
-=====================
-后端尚未提供板端安全基线接口（`routes.py` 里没有 `device_*` 路由），
-本轮按派单只做前端，设备数据先用这份 mock 渲染。
+数据来源说明
+------------
+本文件只是**板端尚未接入时的示例数据**。真实链路已经打通：
+板端上报 JSON → ``lightshield.device.ingest.ingest_device_report()`` → ScanResult
+→ repository → ``/devices`` 页可见。
+
+因此：``/devices`` 页**优先读仓库里的真实上报**，读不到才回落到这里的示例数据。
+三态映射（true→pass / false→fail / null→na）**不在本文件实现**，
+统一由 ``lightshield.device.ingest`` 提供 —— 示例数据与真实数据走同一条判定逻辑，
+不会出现"示例能显示、真数据显示错"的分裂。
 
 字段严格对齐设计文档《附：与板端自查模块的接口约定》：
 
@@ -28,53 +34,24 @@ TODO: 后端接入后替换
         }
       }
     }
-
-三态语义（**绝不把 null 渲染成 ✓**）：
-
-    True  → ✓  已达标
-    False → ✗  未达标
-    None  → —  不适用 / 该项不适用此型号
-
-mock 刻意覆盖了全部三种取值：
-    flash_encryption=False → ✗
-    secure_boot=False      → ✗
-    jtag_disabled=True     → ✓
-    nvs_encryption=True    → ✓
-    partition_ok=True      → ✓
-    anti_rollback=None     → —
 """
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
-# ---------------------------------------------------------------------------
-# 安全基线检查项：key 必须与接口约定的 security 字段同名
-# ---------------------------------------------------------------------------
-SECURITY_CHECKS: tuple[tuple[str, str], ...] = (
-    ("flash_encryption", "Flash 加密"),
-    ("secure_boot", "Secure Boot"),
-    ("jtag_disabled", "JTAG 禁用"),
-    ("nvs_encryption", "NVS 加密"),
-    ("partition_ok", "分区表合规"),
-    ("anti_rollback", "抗回滚"),
+from lightshield.device.ingest import (
+    SECURITY_CHECKS,
+    STATE_FAIL,
+    STATE_NA,
+    STATE_PASS,
+    security_rows,
 )
-
-# 不达标的说明文案（键为 security 字段名）
-SECURITY_NOTES: dict[str, str] = {
-    "flash_encryption": "未启用时可直接物理 dump 固件",
-    "secure_boot": "未启用时可刷入伪造固件",
-}
 
 
 def mock_device_payload() -> dict[str, Any]:
-    """返回设备自查 mock 负载。
-
-    TODO: 后端接入后替换为真实接口调用。
-
-    Returns:
-        符合《附：与板端自查模块的接口约定》的 dict。
-    """
+    """返回设备自查示例负载（结构与板端上报完全一致）。"""
     return {
         "device": {
             "model": "ESP32-S3-WROOM-1-N16R8",
@@ -98,47 +75,36 @@ def mock_device_payload() -> dict[str, Any]:
     }
 
 
-def mock_device_rows() -> list[dict[str, Any]]:
-    """把 mock 负载摊平成表格行（三态已解析）。
+def mock_device_report_json() -> str:
+    """返回示例上报的 **JSON 字符串**（板端实际送上来的形态）。
 
-    TODO: 后端接入后替换。
-
-    Returns:
-        每行含 ``key`` / ``label`` / ``state``（``pass``/``fail``/``na``）/
-        ``note``。
+    走这条路径可以复用真实 ingestion 链路：``ingest_device_report(json_str, repo)``。
     """
-    security = mock_device_payload()["device"]["security"]
-    rows: list[dict[str, Any]] = []
-    for key, label in SECURITY_CHECKS:
-        raw = security.get(key)
-        if raw is True:
-            state = "pass"
-        elif raw is False:
-            state = "fail"
-        else:
-            state = "na"
-        rows.append(
-            {
-                "key": key,
-                "label": label,
-                "state": state,
-                "note": "" if state != "fail" else SECURITY_NOTES.get(key, ""),
-            }
-        )
-    return rows
+    return json.dumps(mock_device_payload(), ensure_ascii=False)
+
+
+def mock_device_rows() -> list[dict[str, Any]]:
+    """示例数据的检查项行（三态判定复用 ingest 模块）。"""
+    return security_rows(mock_device_payload()["device"]["security"])
 
 
 def mock_device_summary() -> dict[str, Any]:
-    """汇总 mock 设备的未达标项数量与资源水位。
-
-    TODO: 后端接入后替换。
-
-    Returns:
-        ``failing``（未达标项数）/ ``na``（不适用项数）/ ``total``（检查项总数）。
-    """
+    """示例数据的汇总（未达标数 / 不适用数 / 检查项总数）。"""
     rows = mock_device_rows()
     return {
-        "failing": sum(1 for row in rows if row["state"] == "fail"),
-        "na": sum(1 for row in rows if row["state"] == "na"),
+        "failing": sum(1 for row in rows if row["state"] == STATE_FAIL),
+        "na": sum(1 for row in rows if row["state"] == STATE_NA),
         "total": len(rows),
     }
+
+
+__all__ = [
+    "SECURITY_CHECKS",
+    "STATE_FAIL",
+    "STATE_NA",
+    "STATE_PASS",
+    "mock_device_payload",
+    "mock_device_report_json",
+    "mock_device_rows",
+    "mock_device_summary",
+]
