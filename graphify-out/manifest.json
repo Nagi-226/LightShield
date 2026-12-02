@@ -220,8 +220,8 @@
     "semantic_hash": ""
   },
   "lightshield/web/pages.py": {
-    "mtime": 1796185658.331814,
-    "ast_hash": "59859e263f5318fa51b168d40a80a398",
+    "mtime": 1796192691.9354632,
+    "ast_hash": "77712c2cdd52bb30f9ad03f82e839d20",
     "semantic_hash": ""
   },
   "lightshield/web/routes.py": {
@@ -555,8 +555,8 @@
     "semantic_hash": ""
   },
   "lightshield/web/templates/harden.html": {
-    "mtime": 1796185786.0119689,
-    "ast_hash": "593784a62eda2f80a3fb7b7b93507da4",
+    "mtime": 1796190940.7182744,
+    "ast_hash": "ac4e7dc2fef0e3eed12ea3f7fb7a9d22",
     "semantic_hash": ""
   },
   "lightshield/report/pdf_writer.py": {
@@ -640,13 +640,13 @@
     "semantic_hash": ""
   },
   "lightshield/web/locales/en-US.json": {
-    "mtime": 1796185121.8879898,
-    "ast_hash": "f10b4ea7f711746fc8fb53de641fbb24",
+    "mtime": 1796192840.182846,
+    "ast_hash": "3b2f7ff46b94ed82c13e38842ab49e2e",
     "semantic_hash": ""
   },
   "lightshield/web/locales/zh-CN.json": {
-    "mtime": 1796185121.879481,
-    "ast_hash": "bdd53616b254d0925055e6303abe50e8",
+    "mtime": 1796192840.1813369,
+    "ast_hash": "ca1918647e4679c612c7a00e6e6a5bf6",
     "semantic_hash": ""
   },
   "lightshield/web/static/openapi.json": {
@@ -665,8 +665,8 @@
     "semantic_hash": ""
   },
   "tests/test_closed_loop.py": {
-    "mtime": 1782476592.8003078,
-    "ast_hash": "e64dfd6a7eb8888aa58278d8d627947c",
+    "mtime": 1796190940.647123,
+    "ast_hash": "b4ed4b0eeebb7bea194ab7d6600f6103",
     "semantic_hash": ""
   },
   "tests/test_extra_coverage.py": {
@@ -1170,12 +1170,12 @@
     "semantic_hash": ""
   },
   ".venv-packaging/Scripts/Activate.ps1": {
-    "mtime": 1796185980.9241629,
+    "mtime": 1796193817.4146583,
     "ast_hash": "8402df377819520381e489335830d142",
     "semantic_hash": ""
   },
   ".venv-packaging/Scripts/bottle.py": {
-    "mtime": 1796186037.0272055,
+    "mtime": 1796193842.843395,
     "ast_hash": "7416794ef9536f2dd98669303036109a",
     "semantic_hash": ""
   },
@@ -1190,13 +1190,13 @@
     "semantic_hash": ""
   },
   "lightshield/desktop.py": {
-    "mtime": 1796186343.9474847,
-    "ast_hash": "cdf5890a67a9ae3fc88c3f26d154c708",
+    "mtime": 1796190943.4458125,
+    "ast_hash": "58c23a9da6b72e58c8076c60d7b8f16a",
     "semantic_hash": ""
   },
   "lightshield/web/mock_devices.py": {
-    "mtime": 1796184725.9636953,
-    "ast_hash": "eecb86e59046d9b96506a65fe53ad8a1",
+    "mtime": 1796192618.0575135,
+    "ast_hash": "4556eeb6c4a648df9faffe5bef927dfe",
     "semantic_hash": ""
   },
   "packaging/build.ps1": {
@@ -1240,42 +1240,42 @@
     "semantic_hash": ""
   },
   "docs/ui-design-2026-12-02.md": {
-    "mtime": 1796173620.6254163,
-    "ast_hash": "2ac2dc47203a510f32816a38e3798603",
+    "mtime": 1796192485.5764546,
+    "ast_hash": "8d02ff48373745b0008d9c7a1aacd050",
     "semantic_hash": ""
   },
   "lightshield/web/templates/base_app.html": {
-    "mtime": 1796184740.5081973,
-    "ast_hash": "53c4507b0f3cd8985301624c8828724d",
+    "mtime": 1796189740.5987356,
+    "ast_hash": "d236c2698b82482f9970fca43a13c505",
     "semantic_hash": ""
   },
   "lightshield/web/templates/devices.html": {
-    "mtime": 1796185774.193943,
-    "ast_hash": "93ec9cbb2cb69ef9ff95ce854079ddb3",
+    "mtime": 1796192723.1226413,
+    "ast_hash": "f3c82f5d0c758804c15c62b22a783b77",
     "semantic_hash": ""
   },
   "lightshield/web/templates/findings.html": {
-    "mtime": 1796186281.64474,
-    "ast_hash": "08c12371b2d334ef889d1430aa617477",
+    "mtime": 1796190940.6797442,
+    "ast_hash": "c424611dd2d0666c35baba001b1dbf48",
     "semantic_hash": ""
   },
   "lightshield/web/templates/history.html": {
-    "mtime": 1796184932.102335,
-    "ast_hash": "d12bef915132c33d1abbd1d969022e60",
+    "mtime": 1796190940.6091807,
+    "ast_hash": "e631df7b1354f48ee22aefd67f628dca",
     "semantic_hash": ""
   },
   "lightshield/web/templates/overview.html": {
-    "mtime": 1796185350.4188719,
-    "ast_hash": "638b4fe7c727d01d9bdcde3638e23533",
+    "mtime": 1796190940.7703092,
+    "ast_hash": "ed335564ee9f266ac591dab78427170d",
     "semantic_hash": ""
   },
   "lightshield/web/templates/scan.html": {
-    "mtime": 1796186110.5610757,
-    "ast_hash": "86797ace5e1d231c84c24728166939c6",
+    "mtime": 1796192797.2492661,
+    "ast_hash": "715988537f805f12d6bfdc0d0dc00fc7",
     "semantic_hash": ""
   },
   "lightshield/web/templates/settings.html": {
-    "mtime": 1796184950.7122576,
+    "mtime": 1796190940.7182744,
     "ast_hash": "fa5c2d2d1c9b31dfbd5ab5a4d791c47e",
     "semantic_hash": ""
   },
@@ -1285,8 +1285,8 @@
     "semantic_hash": ""
   },
   "docs/assets/diagram.svg": {
-    "mtime": 1784209971.6151295,
-    "ast_hash": "95c7dff70d177b74ffe440fbe5b243a6",
+    "mtime": 1796190940.6933675,
+    "ast_hash": "2a5caf3ea136d7b822f3d0bd122e8aff",
     "semantic_hash": ""
   },
   "docs/images/diagram.png": {
@@ -1302,6 +1302,36 @@
   "packaging/icons/app.svg": {
     "mtime": 1796173672.4974704,
     "ast_hash": "e11befca3c383c3d699a664dabb645b0",
+    "semantic_hash": ""
+  },
+  "lightshield/device/__init__.py": {
+    "mtime": 1796192559.378092,
+    "ast_hash": "eb0bc3529f6b211a07cf6096a02f7722",
+    "semantic_hash": ""
+  },
+  "lightshield/device/ingest.py": {
+    "mtime": 1796192559.5639758,
+    "ast_hash": "7f8ab8dc6f328dd10a861cbf5160038b",
+    "semantic_hash": ""
+  },
+  "lightshield/scanners/nmap_availability.py": {
+    "mtime": 1796192582.4363477,
+    "ast_hash": "2acbdbac143721880dfe34f5aadad0b2",
+    "semantic_hash": ""
+  },
+  "scripts/_add_device_nmap_locale.py": {
+    "mtime": 1796192827.5658646,
+    "ast_hash": "071e03133f270e9198a25e8dc7ddecfd",
+    "semantic_hash": ""
+  },
+  "tests/conftest.py": {
+    "mtime": 1796190083.0078368,
+    "ast_hash": "3655624e3e7d914d6f940e893b11a36e",
+    "semantic_hash": ""
+  },
+  "docs/brief-C-fix-failing-tests.md": {
+    "mtime": 1796190935.7111733,
+    "ast_hash": "e3a5e0a9aa419491bd980a3ac0daea87",
     "semantic_hash": ""
   }
 }

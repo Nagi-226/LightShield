@@ -1,16 +1,16 @@
 # Graph Report - LightShield  (2026-12-02)
 
 ## Corpus Check
-- 238 files · ~262,136 words
+- 244 files · ~264,916 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 8667 nodes · 13284 edges · 477 communities (331 shown, 146 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 1264 edges (avg confidence: 0.51)
+- 8756 nodes · 13445 edges · 517 communities (348 shown, 169 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 1290 edges (avg confidence: 0.51)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `05c4af54`
+- Built from commit: `206f690c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -473,7 +473,10 @@
 - [[_COMMUNITY_Community 464|Community 464]]
 - [[_COMMUNITY_Community 465|Community 465]]
 - [[_COMMUNITY_Community 466|Community 466]]
+- [[_COMMUNITY_Community 467|Community 467]]
 - [[_COMMUNITY_Community 468|Community 468]]
+- [[_COMMUNITY_Community 469|Community 469]]
+- [[_COMMUNITY_Community 470|Community 470]]
 - [[_COMMUNITY_Community 471|Community 471]]
 - [[_COMMUNITY_Community 472|Community 472]]
 - [[_COMMUNITY_Community 473|Community 473]]
@@ -482,12 +485,49 @@
 - [[_COMMUNITY_Community 476|Community 476]]
 - [[_COMMUNITY_Community 478|Community 478]]
 - [[_COMMUNITY_Community 479|Community 479]]
+- [[_COMMUNITY_Community 480|Community 480]]
+- [[_COMMUNITY_Community 481|Community 481]]
+- [[_COMMUNITY_Community 482|Community 482]]
+- [[_COMMUNITY_Community 483|Community 483]]
+- [[_COMMUNITY_Community 484|Community 484]]
+- [[_COMMUNITY_Community 485|Community 485]]
+- [[_COMMUNITY_Community 486|Community 486]]
+- [[_COMMUNITY_Community 487|Community 487]]
+- [[_COMMUNITY_Community 488|Community 488]]
+- [[_COMMUNITY_Community 489|Community 489]]
+- [[_COMMUNITY_Community 490|Community 490]]
+- [[_COMMUNITY_Community 491|Community 491]]
+- [[_COMMUNITY_Community 492|Community 492]]
+- [[_COMMUNITY_Community 493|Community 493]]
+- [[_COMMUNITY_Community 494|Community 494]]
+- [[_COMMUNITY_Community 495|Community 495]]
+- [[_COMMUNITY_Community 496|Community 496]]
+- [[_COMMUNITY_Community 497|Community 497]]
+- [[_COMMUNITY_Community 498|Community 498]]
+- [[_COMMUNITY_Community 499|Community 499]]
+- [[_COMMUNITY_Community 500|Community 500]]
+- [[_COMMUNITY_Community 501|Community 501]]
+- [[_COMMUNITY_Community 502|Community 502]]
+- [[_COMMUNITY_Community 503|Community 503]]
+- [[_COMMUNITY_Community 504|Community 504]]
+- [[_COMMUNITY_Community 505|Community 505]]
+- [[_COMMUNITY_Community 506|Community 506]]
+- [[_COMMUNITY_Community 507|Community 507]]
+- [[_COMMUNITY_Community 508|Community 508]]
+- [[_COMMUNITY_Community 509|Community 509]]
+- [[_COMMUNITY_Community 510|Community 510]]
+- [[_COMMUNITY_Community 511|Community 511]]
+- [[_COMMUNITY_Community 512|Community 512]]
+- [[_COMMUNITY_Community 513|Community 513]]
+- [[_COMMUNITY_Community 514|Community 514]]
+- [[_COMMUNITY_Community 515|Community 515]]
+- [[_COMMUNITY_Community 516|Community 516]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `__()` - 1429 edges
 2. `get()` - 344 edges
-3. `ScanStatus` - 201 edges
-4. `ScanResult` - 192 edges
+3. `ScanStatus` - 205 edges
+4. `ScanResult` - 197 edges
 5. `RiskLevel` - 178 edges
 6. `VulnFinding` - 171 edges
 7. `LightShieldCore` - 115 edges
@@ -498,8 +538,8 @@
 ## Surprising Connections (you probably didn't know these)
 - `_cli_parse()` --calls--> `ArgumentParser`  [INFERRED]
   .venv-packaging/Scripts/bottle.py → lightshield/cli.py
-- `HardenStatus` --uses--> `ScanResult`  [INFERRED]
-  tests/test_closed_loop.py → lightshield/adapters/base.py
+- `set_language()` --calls--> `redirect()`  [INFERRED]
+  lightshield/web/pages.py → .venv-packaging/Scripts/bottle.py
 - `TestCreateParser` --uses--> `ScanResult`  [INFERRED]
   tests/test_cli.py → lightshield/adapters/base.py
 - `TestEnsureExecute` --uses--> `ScanResult`  [INFERRED]
@@ -512,15 +552,15 @@
 - 1-file cycle: `lightshield/desktop.py -> lightshield/desktop.py`
 - 1-file cycle: `lightshield/web/app.py -> lightshield/web/app.py`
 
-## Communities (477 total, 146 thin omitted)
+## Communities (517 total, 169 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.06
-Nodes (27): 测试模块：lightshield/utils/constants.py  覆盖内容：   - 枚举值存在性与正确性（RiskLevel / ScanStatus, ScanType.{name}.value == {value}, AdapterType.{name}.value == {value}, OSPlatform.{name}.value == {value}, OutputFormat.{name}.value == {value}, MAX_CONCURRENT_SCANS == 20, MIN_SCAN_INTERVAL == 5.0, MAX_TARGETS_PER_SESSION == 1 (+19 more)
+Cohesion: 0.19
+Nodes (14): Enum, 测试模块：lightshield/utils/constants.py  覆盖内容：   - 枚举值存在性与正确性（RiskLevel / ScanStatus, ScanType.{name}.value == {value}, AdapterType.{name}.value == {value}, OSPlatform.{name}.value == {value}, OutputFormat.{name}.value == {value}, TestAdapterTypeEnum, TestOSPlatformEnum (+6 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.05
-Nodes (22): MsfScannerAdapter, R5 白名单校验：先检查黑名单，再检查白名单，黑名单优先。, 安全执行 MSF 模块，带完整审计日志。          流程：         1. R5 模块白名单校验         2. R2/R4 目标校验, 规范化模块路径，禁止通过反斜杠或首尾空白绕过前缀校验。, 限制模块路径字符，避免分号、空格等进入 msfconsole -x 脚本。, 过滤 MSF option，避免分号、换行等命令串联字符进入 -x 脚本。, 构造 msfconsole -x 脚本；模块与参数均已提前校验。, 从 MSF scanner 输出中提取保守的提示型发现。 (+14 more)
+Cohesion: 0.06
+Nodes (21): MsfScannerAdapter, R5 白名单校验：先检查黑名单，再检查白名单，黑名单优先。, 安全执行 MSF 模块，带完整审计日志。          流程：         1. R5 模块白名单校验         2. R2/R4 目标校验, 规范化模块路径，禁止通过反斜杠或首尾空白绕过前缀校验。, 限制模块路径字符，避免分号、空格等进入 msfconsole -x 脚本。, 过滤 MSF option，避免分号、换行等命令串联字符进入 -x 脚本。, 构造 msfconsole -x 脚本；模块与参数均已提前校验。, 从 MSF scanner 输出中提取保守的提示型发现。 (+13 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.13
@@ -528,27 +568,27 @@ Nodes (11): _find_all_subclasses(), _get_abstract_methods(), 每个 BaseAdapter 
 
 ### Community 3 - "Community 3"
 Cohesion: 0.06
-Nodes (15): 记录扫描开始——由子类在 scan() 开头调用          生成唯一 scan_id，写入审计日志。          Returns:, 初始化 MSF 适配器，加载白名单/黑名单。          Args:             msf_path: msfconsole 可执行文件路径，默, 初始化 Nmap 适配器。          Args:         nmap_path: Nmap 可执行文件路径         nmap_args:, 获取最近扫描历史列表。          Web 层不需要知道 repository backend / db_url。         仓库异常 → 返回空列, 对加固脚本内容做 R1 攻击关键字扫描。          在 DRY_RUN 预检和 APPLY 执行前调用，命中任何关键字即拒绝。         扫描内容, 校验并提取 CLI 预生成的闭环数据。          避免闭环内部重复扫描/推荐/生成，确保用户审阅的脚本 = 实际执行的脚本。          Retu, DRY_RUN 预检：R1 攻击关键字扫描 + 锁死容器烟测。          返回填充到 result.execution 的 dict，或 None 表示, 加固闭环全链路编排——扫描→推荐→生成→执行→复扫→验证→汇总。          v0.0.40 核心方法，贯穿 ①-⑦ 七个环节：           ① (+7 more)
+Nodes (18): 记录扫描开始——由子类在 scan() 开头调用          生成唯一 scan_id，写入审计日志。          Returns:, 记录扫描结束——由子类在 scan() 结尾调用          写入审计日志，保存最近结果。          Args:             scan, 初始化 MSF 适配器，加载白名单/黑名单。          Args:             msf_path: msfconsole 可执行文件路径，默, 初始化 Nmap 适配器。          Args:         nmap_path: Nmap 可执行文件路径         nmap_args:, 初始化 Nuclei 适配器。          Args:             nuclei_path: Nuclei 可执行文件路径, ClosedLoopResult, 应用 LS_ 前缀的环境变量覆盖          环境变量映射：           LS_SCAN_TIMEOUT → scan_timeout, 获取最近扫描历史列表。          Web 层不需要知道 repository backend / db_url。         仓库异常 → 返回空列 (+10 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.02
-Nodes (58): ScanResult, VulnFinding, 热加载：重新从磁盘加载内置规则，保留已导入的外部规则。          用途：运维期间更新内置规则文件后无需重启。, 加载 JSON 规则文件          异常安全：文件缺失记 info 并返回空列表；JSON 解析或读取失败记 error         并返回空列表，, 导入外部规则（不覆盖已有规则，自动校验）          Args:             rules: 规则列表             rule_typ, 从本地文件导入规则          Args:             path: JSON 规则文件路径             rule_type: "v, 从远程 URL 导入规则          通过 HTTP GET 获取 JSON 规则数据，校验后合并到当前规则集。         不覆盖已有规则（包括内置, 基于规则内容计算版本指纹（SHA256 前 8 位） (+50 more)
+Cohesion: 0.04
+Nodes (31): ScanResult, VulnFinding, 热加载：重新从磁盘加载内置规则，保留已导入的外部规则。          用途：运维期间更新内置规则文件后无需重启。, 加载 JSON 规则文件          异常安全：文件缺失记 info 并返回空列表；JSON 解析或读取失败记 error         并返回空列表，, 导入外部规则（不覆盖已有规则，自动校验）          Args:             rules: 规则列表             rule_typ, 从本地文件导入规则          Args:             path: JSON 规则文件路径             rule_type: "v, 从远程 URL 导入规则          通过 HTTP GET 获取 JSON 规则数据，校验后合并到当前规则集。         不覆盖已有规则（包括内置, 基于规则内容计算版本指纹（SHA256 前 8 位） (+23 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.00
-Nodes (45): __(), beginEmailMatch(), captureMatchIfValid(), cleanArray(), createSubscription(), flatten(), forEachNewPatch(), formatError() (+37 more)
+Nodes (35): __(), beginEmailMatch(), captureMatchIfValid(), createSubscription(), formatError(), getDependsOnOwnProps(), _getPrototypeOf(), getStatics() (+27 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.25
 Nodes (8): E2E 测试流程（5 步）, v0.0.19 — 🔴 v0.0.20 发布前 E2E 终审（当前任务 🟢）, VM 环境要求, 任务背景, 合规验证清单, 启动提示词（直接复制到 QoderWork）, 输出要求, 靶机搭建：5 个预置漏洞
 
 ### Community 7 - "Community 7"
-Cohesion: 0.09
-Nodes (17): get_config(), 获取全局配置单例      首次调用时创建默认实例，后续调用返回同一实例。      Returns:         LightShieldConfig 单例, 默认 report_format == 'markdown, 默认 report_lang == 'zh-CN, 默认 log_level == 'INFO, 默认 harden_dry_run == True, 默认 harden_backup == True, 默认 msf_whitelist 来自 constants.ALLOWED_MSF_PREFIXES (+9 more)
+Cohesion: 0.08
+Nodes (18): get_config(), 获取全局配置单例      首次调用时创建默认实例，后续调用返回同一实例。      Returns:         LightShieldConfig 单例, 初始化核心调度器。          Args:         config: LightShieldConfig 实例，默认使用全局单例, 默认 report_format == 'markdown, 默认 report_lang == 'zh-CN, 默认 log_level == 'INFO, 默认 harden_dry_run == True, 默认 harden_backup == True (+10 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.09
-Nodes (14): _parse_version(), 将版本字符串解析为可比较的整数元组      支持的格式：       - n.n.n（如 1.24.0、8.0.36）       - n.npN（如 8.9, 检查实际版本是否落在 CVE 的影响范围内      Args:         actual: 实际检测到的版本字符串         rules: [(mi, _version_matches(), 多条区间按 OR 逻辑——落在任一区间即匹配, 无 min_version 时匹配所有低于 max 的版本, _parse_version() 版本号解析, 标准版本 '1.24.0' → (1, 24, 0) (+6 more)
+Cohesion: 0.17
+Nodes (8): _parse_version(), 将版本字符串解析为可比较的整数元组      支持的格式：       - n.n.n（如 1.24.0、8.0.36）       - n.npN（如 8.9, _parse_version() 版本号解析, 标准版本 '1.24.0' → (1, 24, 0), OpenSSH 格式 '8.9p1' → (8, 9, 1), v2.4.58' → (2, 4, 58), 1.2.3-ubuntu0.6' → 提取所有数字段, TestParseVersion
 
 ### Community 9 - "Community 9"
 Cohesion: 0.06
@@ -579,12 +619,12 @@ Cohesion: 0.07
 Nodes (27): 2.1 CSRF 防护, 2.2 认证机制, 2.3 注入风险, 2.4 XSS 防护, 2.5 CORS 配置, 4.1 `_reconstruct_findings()` 行为对比, 4.2 CLI scan 与 Web POST /api/scan 参数路径对比, LightShield v0.0.30 全量终审报告 (+19 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.04
-Nodes (42): is_template_safe(), NucleiAdapter, NucleiSecurityError, 初始化 Nuclei 适配器。          Args:             nuclei_path: Nuclei 可执行文件路径, 目标合法性校验——委托给 TargetValidator。, 执行 Nuclei 扫描。          Args:             target: 扫描目标（单 IP/域名）             **kwa, Resolve and approve local template files before invoking Nuclei., Allow callers to narrow, but never expand, the global tag policy. (+34 more)
+Cohesion: 0.06
+Nodes (23): NucleiAdapter, 目标合法性校验——委托给 TargetValidator。, 执行 Nuclei 扫描。          Args:             target: 扫描目标（单 IP/域名）             **kwa, Resolve and approve local template files before invoking Nuclei., Allow callers to narrow, but never expand, the global tag policy., Normalize Nuclei's string-or-list tag representation., Return a stable provenance digest for a local template., Record each template decision in the dedicated audit log. (+15 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.14
-Nodes (9): ABC, ScanRepository 抽象基类 — 扫描结果持久化。  为 v1.0.0 / v2.0.0 扩展预留：   v0.0.20 → JsonFileRepo, 扫描结果持久化抽象基类。      定义了 save / get / list / delete / list_recent 标准操作。     各版本只需实现, 保存扫描结果，返回 scan_id。          Args:             result: 扫描结果字典（ScanResult.to_dict(, 按 scan_id 获取扫描结果。          Returns:             扫描结果字典，不存在时返回 None, 列出指定目标的历史扫描记录。          Args:             target: IP/域名             limit: 最大返回条, 删除指定扫描记录。          Returns:             True 表示删除成功, 列出最近扫描记录（全部目标，按时间倒序）。          Args:             limit: 最大返回条数             offse (+1 more)
+Cohesion: 0.12
+Nodes (9): ScanRepository 抽象基类 — 扫描结果持久化。  为 v1.0.0 / v2.0.0 扩展预留：   v0.0.20 → JsonFileRepo, 扫描结果持久化抽象基类。      定义了 save / get / list / delete / list_recent 标准操作。     各版本只需实现, 保存扫描结果，返回 scan_id。          Args:             result: 扫描结果字典（ScanResult.to_dict(, 按 scan_id 获取扫描结果。          Returns:             扫描结果字典，不存在时返回 None, 列出指定目标的历史扫描记录。          Args:             target: IP/域名             limit: 最大返回条, 删除指定扫描记录。          Returns:             True 表示删除成功, 列出最近扫描记录（全部目标，按时间倒序）。          Args:             limit: 最大返回条数             offse, ScanRepository (+1 more)
 
 ### Community 18 - "Community 18"
 Cohesion: 0.07
@@ -611,8 +651,8 @@ Cohesion: 0.05
 Nodes (41): 10.1 可自动化的门禁任务, 10.2 🆕 Loop Engineering 设计原则（v1.3）, 10.3 Goal Mode 安全约束（防止 Token 黑洞）, 12.1 核心原则, 12.2 LightShield CI/CD Secret 隔离策略, 12.3 GitHub Action 安全配置模板, 12.4 Secret 暴露应急响应, A-1：关键字黑名单扫描 (+33 more)
 
 ### Community 24 - "Community 24"
-Cohesion: 0.19
-Nodes (3): 初始化核心调度器。          Args:         config: LightShieldConfig 实例，默认使用全局单例, validate() 返回 (bool, list) 元组, TestValidate
+Cohesion: 0.07
+Nodes (6): BaseLayout, InfoContainer, OpenApi3_1, OperationContainer, Server, ServersContainer
 
 ### Community 25 - "Community 25"
 Cohesion: 0.07
@@ -620,15 +660,15 @@ Nodes (26): 1.1 依赖拓扑图, 1.2 逐边检查, 2.1 各包 `__all__` 现状 v
 
 ### Community 26 - "Community 26"
 Cohesion: 0.01
-Nodes (73): 49552(), 5419(), 82261(), App, auth_item_Auths, AuthError, AuthorizationPopup, AuthorizeBtn (+65 more)
+Nodes (76): 49552(), 5419(), 82261(), App, auth_item_Auths, AuthError, AuthorizationPopup, AuthorizeBtn (+68 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.01
-Nodes (98): 37381(), 63605(), 87068(), 90289(), additionalItems(), additionalProperties(), anchor(), anchorPointer() (+90 more)
+Cohesion: 0.03
+Nodes (65): 37381(), 63605(), 90289(), additionalItems(), additionalProperties(), anchor(), anchorPointer(), const() (+57 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.09
-Nodes (11): Any, ScanResult, VulnFinding, _IgnoreMissingFakeMethods, PdfReportWriter, Generate a PDF report aligned with the Markdown report structure., Context manager used for fake/minimal FPDF compatibility in tests., Render the report as PDF bytes. (+3 more)
+Cohesion: 0.07
+Nodes (16): Any, ScanResult, VulnFinding, ScanResult, VulnFinding, _IgnoreMissingFakeMethods, PdfReportWriter, Generate a PDF report aligned with the Markdown report structure. (+8 more)
 
 ### Community 29 - "Community 29"
 Cohesion: 0.08
@@ -648,7 +688,7 @@ Nodes (35): #10 · 2026-06-17 · v0.0.38 · 沙箱执行器, #11 · 2026-06-20 �
 
 ### Community 33 - "Community 33"
 Cohesion: 0.03
-Nodes (89): 16708(), 17965(), 2205(), 22551(), 26571(), 31499(), 45083(), 45412() (+81 more)
+Nodes (88): 16708(), 17965(), 2205(), 22551(), 26571(), 31499(), 45083(), 45412() (+80 more)
 
 ### Community 34 - "Community 34"
 Cohesion: 0.15
@@ -676,19 +716,19 @@ Nodes (25): app(), auth_client(), client(), Tests for the Flask-rendered Web das
 
 ### Community 40 - "Community 40"
 Cohesion: 0.03
-Nodes (73): 14744(), 20181(), 57758(), 81919(), actions_show(), applyOperation(), applyPatch(), applyReducer() (+65 more)
+Nodes (70): 14744(), 20181(), 57758(), applyOperation(), applyPatch(), applyReducer(), _areEquals(), _arrayLikeToArray() (+62 more)
 
 ### Community 41 - "Community 41"
 Cohesion: 0.03
-Nodes (57): AiohttpServer, AiohttpUVLoopServer, AppEngineServer, AsyncioServerAdapter, auth_basic(), AutoServer, BjoernServer, BottleException (+49 more)
+Nodes (66): AiohttpServer, AiohttpUVLoopServer, AppEngineServer, AsyncioServerAdapter, auth_basic(), AutoServer, BjoernServer, BottleException (+58 more)
 
 ### Community 42 - "Community 42"
-Cohesion: 0.03
-Nodes (30): 16426(), 20317(), 29538(), 65772(), 84247(), 84977(), 9999(), CallbacksVisitor (+22 more)
+Cohesion: 0.01
+Nodes (69): 16426(), 20317(), 29538(), 65772(), 81919(), 84247(), 84977(), 9999() (+61 more)
 
 ### Community 43 - "Community 43"
-Cohesion: 0.27
-Nodes (4): reset_config(), 测试模块：lightshield/config.py  覆盖内容：   - get_config() 单例行为与默认值   - reset_config() 后, reset_config() 后 get_config() 返回新实例, TestResetConfig
+Cohesion: 0.15
+Nodes (6): reset_config(), 测试模块：lightshield/config.py  覆盖内容：   - get_config() 单例行为与默认值   - reset_config() 后, reset_config() 后 get_config() 返回新实例, validate() 返回 (bool, list) 元组, TestResetConfig, TestValidate
 
 ### Community 44 - "Community 44"
 Cohesion: 0.07
@@ -732,11 +772,11 @@ Nodes (23): 1.1 问题：Werkzeug 开发服务器在生产环境不安全, 1.2 �
 
 ### Community 54 - "Community 54"
 Cohesion: 0.02
-Nodes (110): Enum, HardenBase, HardenResult, HardenStatus, LightShield 加固适配器抽象基类  与 adapters/base.py 对称——前者定义“扫描”接口，这里定义“系统加固”接口。 所有加固能力（Li, 生成加固脚本（默认不自动执行）          Args:             target: 加固目标（IP/域名）             recom, 替换命令模板中的变量占位符          支持的占位符：           {port} → 端口号           {target} → 扫描目标, 加固结果统一数据结构 —— 所有 HardenBase 子类返回此格式      Attributes:         status: 加固状态 (+102 more)
+Nodes (95): ABC, HardenBase, HardenResult, HardenStatus, LightShield 加固适配器抽象基类  与 adapters/base.py 对称——前者定义“扫描”接口，这里定义“系统加固”接口。 所有加固能力（Li, 生成加固脚本（默认不自动执行）          Args:             target: 加固目标（IP/域名）             recom, 替换命令模板中的变量占位符          支持的占位符：           {port} → 端口号           {target} → 扫描目标, 加固结果统一数据结构 —— 所有 HardenBase 子类返回此格式      Attributes:         status: 加固状态 (+87 more)
 
 ### Community 55 - "Community 55"
 Cohesion: 0.09
-Nodes (34): Flask, LightShieldConfig, cov_app(), 创建测试用 Flask 应用（独立 fixture 名避免跨文件冲突）。, _configure_session(), create_app(), LightShield Web API — Flask 应用工厂。  提供 create_app(config) 工厂函数，创建并配置 Flask 实例： -, 注册统一 JSON 格式的 HTTP 错误处理器。 (+26 more)
+Nodes (36): Flask, LightShieldConfig, cov_app(), 创建测试用 Flask 应用（独立 fixture 名避免跨文件冲突）。, _configure_session(), create_app(), LightShield Web API — Flask 应用工厂。  提供 create_app(config) 工厂函数，创建并配置 Flask 实例： -, 注册统一 JSON 格式的 HTTP 错误处理器。 (+28 more)
 
 ### Community 56 - "Community 56"
 Cohesion: 0.06
@@ -755,8 +795,8 @@ Cohesion: 0.04
 Nodes (52): dashboard, aria_filter, aria_metrics, aria_progress, confirm_own, detail_progress, empty, empty_hint (+44 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.27
-Nodes (5): get_repository(), 获取 Repository 实例（按 backend + 关键参数缓存）。      同进程内同一 (backend, db_url/data_dir) 组合复, Repository 持久化层单元测试 — v0.0.45 覆盖率提升 T1。  覆盖 lightshield/repository/base.py：   -, 验证 H-008：按 backend+key 缓存，同 key 复用，不同 key 独立。, TestGetRepository
+Cohesion: 0.21
+Nodes (5): get_repository(), 列出最近扫描记录（全部目标，按时间倒序）。, 获取 Repository 实例（按 backend + 关键参数缓存）。      同进程内同一 (backend, db_url/data_dir) 组合复, 验证 H-008：按 backend+key 缓存，同 key 复用，不同 key 独立。, TestGetRepository
 
 ### Community 61 - "Community 61"
 Cohesion: 0.14
@@ -771,8 +811,8 @@ Cohesion: 0.09
 Nodes (22): 3.1 源文件变更（5 文件，不含 graphify-out）, 3.2 接口契约（审查时验证一致性）, 4.1 逻辑正确性（Kimi-K2.7-code 深度执行路径追踪）, 4.2 正则模式质量（Kimi 独立评估误报/漏报）, 4.3 数据流完整性（跨文件追踪）, 4.4 安全边界（对照 R1-R6）, KIMI-v047-review：v0.0.47 Codex header 匹配引擎独立审查, Step 1：独立阅读源码（15 min） (+14 more)
 
 ### Community 64 - "Community 64"
-Cohesion: 0.12
-Nodes (10): _fake_response(), Mock HTTP 请求后 scan() 返回 COMPLETED 状态, Kwargs check_sqli/check_xss/check_dirs 控制子检测, scan() 将安全相关响应头写入 HTTP service。, scan() 对空字符串 Server 头不崩溃。, detect_sqli() SQL 注入检测, 发现的 VulnFinding 有非 None 的 severity, SQL 注入测试 payload 不含 write/delete/exec 等利用关键词 (+2 more)
+Cohesion: 0.17
+Nodes (21): device_from_scan_record(), device_to_scan_result(), DevicePayloadError, ingest_device_report(), latest_device_report(), parse_device_payload(), 板端自查上报 → ScanResult → repository 的纯函数链路。  契约（docs/ui-design-2026-12-02.md 末尾「与板端, 给模板用的检查项行数据。      Args:         security: 设备上报里的 security 段。      Returns: (+13 more)
 
 ### Community 65 - "Community 65"
 Cohesion: 0.04
@@ -780,11 +820,11 @@ Nodes (49): [CB-A1] subprocess 实现细节泄露到多个适配器, [CB-A2] 脚
 
 ### Community 66 - "Community 66"
 Cohesion: 0.06
-Nodes (26): DockerSandboxExecutor, _fake_proc(), execute() 危险操作闸门 + 前置校验测试。, SandboxExecutor 是抽象类，不可直接实例化。, 未传 confirm_execute=True → REJECTED，且不触碰 subprocess。, 目标是目录而非文件 → REJECTED。, Docker 不可用 → SANDBOX_UNAVAILABLE（校验通过但后端缺失）。, _validate_script 对非法输入抛 SandboxSecurityError。 (+18 more)
+Nodes (25): DockerSandboxExecutor, executor(), _fake_proc(), execute() 危险操作闸门 + 前置校验测试。, SandboxExecutor 是抽象类，不可直接实例化。, 未传 confirm_execute=True → REJECTED，且不触碰 subprocess。, 目标是目录而非文件 → REJECTED。, Docker 不可用 → SANDBOX_UNAVAILABLE（校验通过但后端缺失）。 (+17 more)
 
 ### Community 67 - "Community 67"
-Cohesion: 0.02
-Nodes (71): _parse_scan_types(), _print_history_table(), _print_scan_detail(), LightShieldConfig, 从 YAML 或 JSON 文件加载配置          自动检测格式（.yaml / .json），然后应用环境变量覆盖。          Args:, 从字典批量更新配置字段          使用 dataclasses.fields() 自动发现所有配置字段，         新增字段无需手动维护映射表。, 应用 LS_ 前缀的环境变量覆盖          环境变量映射：           LS_SCAN_TIMEOUT → scan_timeout, 校验 MSF 白名单/黑名单配置（合规 R5）          确保白名单中不包含黑名单路径前缀。          Returns: (+63 more)
+Cohesion: 0.03
+Nodes (60): _merge_findings(), _parse_scan_types(), _print_history_table(), _print_scan_detail(), 合并扫描器和规则引擎发现，避免重复报告同类同位置风险。, v0.0.46 覆盖率冲刺 — cli / core / routes 未覆盖函数测试。  目标：79.6% → 82%（约需覆盖 114 行额外语句）。, _merge_findings 纯函数——合并去重。, _self_check — 内置自检（不触发真实扫描）。 (+52 more)
 
 ### Community 68 - "Community 68"
 Cohesion: 0.10
@@ -811,8 +851,8 @@ Cohesion: 0.17
 Nodes (11): 1. 安装, 2. 扫描, 3. 查看报告, 一键部署, 功能矩阵, 命令参考, 快速开始, 文档导航 (+3 more)
 
 ### Community 74 - "Community 74"
-Cohesion: 0.08
-Nodes (18): ExecutionResult, _FakeExecutor, 导出为字典，方便报告 / Web API 消费。, 所有沙箱执行器的抽象基类。      采用模板方法模式：公共的 execute() 负责安全闸门 + 校验 + 审计，     实际的执行委托给子类实现的 _r, 初始化沙箱执行器。          Args:             name: 执行器名称（用于日志和审计）             timeout: 默, 检查沙箱后端是否可用（如 Docker 守护进程是否运行）。          Returns:             True 表示后端就绪，可执行脚本, 在隔离沙箱中执行脚本——子类核心实现。          execute() 已完成所有前置校验（confirm/存在性/体积/可用性），         子类, 在隔离沙箱中执行脚本——主入口。          流程：         1. 危险操作闸门：confirm_execute 必须为 True（防误执行）。 (+10 more)
+Cohesion: 0.04
+Nodes (55): ExecutionResult, ExecutionStatus, _FakeExecutor, LightShield 沙箱执行器抽象基类  v0.0.38：为"自动加固"（v0.0.40）铺路——提供在隔离环境中安全执行加固脚本的统一接口。 v0.0.4, 导出为字典，方便报告 / Web API 消费。, 所有沙箱执行器的抽象基类。      采用模板方法模式：公共的 execute() 负责安全闸门 + 校验 + 审计，     实际的执行委托给子类实现的 _r, 初始化沙箱执行器。          Args:             name: 执行器名称（用于日志和审计）             timeout: 默, 检查沙箱后端是否可用（如 Docker 守护进程是否运行）。          Returns:             True 表示后端就绪，可执行脚本 (+47 more)
 
 ### Community 75 - "Community 75"
 Cohesion: 0.11
@@ -835,8 +875,8 @@ Cohesion: 0.10
 Nodes (20): 1.1 问题：README 说"全程离线"，代码已经联网, 1.2 为什么现在必须定, 1.3 当前实际行为（事实基线）, 1. 背景（Context）, 2.1 定义, 2.2 三条铁律（不可违反）, 2.3 拒绝"纯离线"（方案 B）, 2.4 现有功能的分类归属 (+12 more)
 
 ### Community 80 - "Community 80"
-Cohesion: 0.20
-Nodes (6): RateLimiter, LightShield Web API — IP 速率限制器。  基于滑动窗口的请求频率限制，从 config.rate_limit_per_hour 读取阈值, 滑动窗口 IP 速率限制器。      每个 IP 在 window_seconds 内最多允许 max_requests 次请求。     超限后 is_al, 初始化限制器。          Args:             max_requests: 窗口内最大请求次数（默认 100）             w, 检查指定 IP 是否允许本次请求。          此方法有副作用——允许的请求会被记录到窗口中。          Args:             ip, 返回指定 IP 在窗口内的剩余请求次数。          Args:             ip: 客户端 IP 地址          Returns:
+Cohesion: 0.13
+Nodes (19): _extract_nvd_cvss(), _extract_nvd_description(), fetch_latest_cves(), _format_nvd_timestamp(), _infer_component_from_header(), _nvd_item_to_cve_entry(), _parse_component_checker_args(), _print_latest_cves() (+11 more)
 
 ### Community 81 - "Community 81"
 Cohesion: 0.18
@@ -847,24 +887,24 @@ Cohesion: 0.18
 Nodes (10): 1. Domain Discovery, 2. Architecture Selection, 3. Quality Attribute Analysis, 📋 Architecture Decision Record Template, 💬 Communication Style, 🔧 Critical Rules, Software Architect Agent, 🏗️ System Design Process (+2 more)
 
 ### Community 83 - "Community 83"
-Cohesion: 0.09
-Nodes (14): JsonFileRepository, JSON 文件持久化 — v0.0.20 默认实现。      单用户 CLI 场景：每个扫描结果存为一个 JSON 文件。     目录结构：{data_di, get()：按 scan_id 查找并加载。, list_by_target()：按目标筛选，时间倒序，limit 限制。, list_recent()：全部目标，按时间倒序，带分页。, cve_count 统计 findings 中含有 cve_id 的记录数。, 目录中非 JSON 文件 / 损坏 JSON 不导致崩溃。, save()：创建 JSON 文件，返回 scan_id。 (+6 more)
+Cohesion: 0.08
+Nodes (18): JsonFileRepository, JSON 文件持久化 — v0.0.20 默认实现。      单用户 CLI 场景：每个扫描结果存为一个 JSON 文件。     目录结构：{data_di, Repository 持久化层单元测试 — v0.0.45 覆盖率提升 T1。  覆盖 lightshield/repository/base.py：   -, get()：按 scan_id 查找并加载。, list_by_target()：按目标筛选，时间倒序，limit 限制。, list_recent()：全部目标，按时间倒序，带分页。, cve_count 统计 findings 中含有 cve_id 的记录数。, 目录中非 JSON 文件 / 损坏 JSON 不导致崩溃。 (+10 more)
 
 ### Community 84 - "Community 84"
 Cohesion: 0.18
 Nodes (10): LightShield v0.0.19 E2E 终审报告, Step 1: 资产扫描, Step 2: 漏洞检测, Step 3: 规则匹配, Step 4: 加固脚本生成, 全链路验证总结, 合规验证, 测试环境 (+2 more)
 
 ### Community 85 - "Community 85"
-Cohesion: 0.20
-Nodes (6): 导入后 imported_count 递增, import_rules_from_url() 远程规则导入 (mock HTTP), 构造 mock requests.Response, 响应为 {"rules": [...]} 格式, 无效 JSON 响应抛出 ValueError, TestImportRulesFromUrl
+Cohesion: 0.13
+Nodes (8): import_rules_from_file() 从本地文件导入规则, 初始 imported_count == 0, 导入后 imported_count 递增, import_rules_from_url() 远程规则导入 (mock HTTP), 构造 mock requests.Response, 响应为 {"rules": [...]} 格式, TestImportRulesFromUrl, TestRuleMetadata
 
 ### Community 86 - "Community 86"
 Cohesion: 0.10
 Nodes (19): CODEBUDDY-v047-coverage：Kimi LOW-001~005 测试补充 + 覆盖率冲刺 85%, LOW-001：`_merge_findings` 去重 key 未覆盖 `url/parameter/title`, LOW-002：`_resolve_script_path` 子目录绕过用例强度不足, LOW-003：`_validate_download_csrf` 未覆盖 `request.form` token, LOW-004：`_is_truthy` 未覆盖 `None` 边界, LOW-005：`_print_execution_result` 未覆盖 stdout 截断边界, 一、项目上下文, 七、验收清单 (+11 more)
 
 ### Community 87 - "Community 87"
-Cohesion: 0.05
-Nodes (16): AllOfVisitor, AnyOfVisitor, copyMetaAndAttributes(), json_schema_AllOfVisitor_AllOfVisitor, json_schema_AnyOfVisitor_AnyOfVisitor, json_schema_OneOfVisitor_OneOfVisitor, JsonSchemaDialectVisitor, LinksVisitor (+8 more)
+Cohesion: 0.17
+Nodes (9): is_template_safe(), 校验模板标签是否安全（R1 + R5 防线）。      黑名单优先：任何标签命中 NUCLEI_BLOCKED_TAGS → 拒绝。     白名单放行：所有, adapter(), NucleiAdapter 单元测试。  覆盖 LightShield R1 + R5 合规防线： - 标签白名单允许安全检测标签。 - 标签黑名单优先拒绝攻击, 黑名单优先：即使同时有白名单标签，命中黑名单也应拒绝。, 未知标签（不在白名单也不在黑名单）应拒绝——默认拒绝策略。, Every declared tag must be allowlisted, not merely one of them., 创建 NucleiAdapter 实例（不依赖真实 nuclei CLI）。 (+1 more)
 
 ### Community 88 - "Community 88"
 Cohesion: 0.18
@@ -883,8 +923,8 @@ Cohesion: 0.18
 Nodes (4): _build_harden_script() 脚本内容验证, 加固脚本包含 #Requires -RunAsAdministrator, 无 Windows 命令的推荐生成操作员引导提示, TestBuildHardenScript
 
 ### Community 92 - "Community 92"
-Cohesion: 0.14
-Nodes (15): _get_credentials(), is_authenticated(), _is_login_blocked(), login(), login_required(), logout(), LightShield Web API — Session 鉴权模块。  提供 Flask 原生 session（签名 cookie）鉴权： - 凭证从环境变量, 检查当前请求是否已通过鉴权。      Returns:         True 表示已登录 (+7 more)
+Cohesion: 0.07
+Nodes (25): _clear_web_globals(), pytest 全局夹具（跨测试文件的隔离）。  Web 层有两处**模块级可变全局态**，它们跨测试文件累积，会把后续用例打成"假失败"。 本文件在每个用例前后, 每个用例前后清空 Web 层模块级全局态，避免跨文件污染。, _reset_web_module_globals(), _get_credentials(), is_authenticated(), _is_login_blocked(), login() (+17 more)
 
 ### Community 93 - "Community 93"
 Cohesion: 0.11
@@ -900,19 +940,19 @@ Nodes (5): validate_msf_config() MSF 白名单/黑名单冲突检测, 手动将 
 
 ### Community 96 - "Community 96"
 Cohesion: 0.04
-Nodes (38): BaseRequest, HeaderDict, _hkey(), html_escape(), html_quote(), LocalRequest, _parse_qsl(), path_shift() (+30 more)
+Nodes (29): BaseRequest, HeaderDict, A wrapper for WSGI environment dictionaries that adds a lot of         convenien, Wrap a WSGI environ dictionary., The value of ``PATH_INFO`` with exactly one prefixed slash (to fix             b, The ``REQUEST_METHOD`` value as an uppercase string., Return the value of a request header, or a given default value., Cookies parsed into a :class:`FormsDict`. Signed cookies are NOT             dec (+21 more)
 
 ### Community 97 - "Community 97"
 Cohesion: 0.04
 Nodes (46): app(), auth_client(), client(), Tests for Web 国际化（i18n）、/docs 路由与中英双语页面渲染。  覆盖三层： 1. i18n 纯函数（normalize/translat, 常量声明：默认 zh-CN，受支持含中英。, Create a Flask app configured for i18n page tests., Return an unauthenticated Flask test client., Return a client with a valid session cookie. (+38 more)
 
 ### Community 99 - "Community 99"
-Cohesion: 0.04
-Nodes (37): ApiKeyAuth, ArrayModel, BasicAuth, buildBaseUrl(), consumesOptionsFor(), contact_Contact, contentTypeValues(), currentProducesFor() (+29 more)
+Cohesion: 0.05
+Nodes (30): ApiKeyAuth, ArrayModel, BasicAuth, buildBaseUrl(), contact_Contact, contentTypeValues(), currentProducesFor(), extract() (+22 more)
 
 ### Community 100 - "Community 100"
-Cohesion: 0.08
-Nodes (15): _arrayFromIterator(), auths_Auths, createHtmlReadyId(), _equals(), _includesWith(), merge(), Namespace, ParamBody (+7 more)
+Cohesion: 0.12
+Nodes (12): _arrayFromIterator(), auths_Auths, _equals(), _includesWith(), merge(), Namespace, Parameters, register() (+4 more)
 
 ### Community 101 - "Community 101"
 Cohesion: 0.22
@@ -951,8 +991,8 @@ Cohesion: 0.22
 Nodes (3): _build_rollback_script() 回滚脚本内容验证, 回滚脚本包含 netsh delete rule, TestBuildRollbackScript
 
 ### Community 110 - "Community 110"
-Cohesion: 0.38
-Nodes (4): AuditFormatter, LightShieldFormatter, 自定义日志格式：[时间] [级别] [模块] 消息, 初始化日志管理器。          Args:         log_dir: 日志文件目录         level: 日志级别（DEBUG / INF
+Cohesion: 0.31
+Nodes (5): AuditFormatter, LightShieldFormatter, LightShield 结构化日志系统  支持：   - 控制台 + 文件双输出   - 按日期自动轮转   - 审计专用方法（扫描/加固操作记录）   - 敏, 自定义日志格式：[时间] [级别] [模块] 消息, 初始化日志管理器。          Args:         log_dir: 日志文件目录         level: 日志级别（DEBUG / INF
 
 ### Community 111 - "Community 111"
 Cohesion: 0.25
@@ -968,19 +1008,19 @@ Nodes (3): 加载 JSON 不覆盖未在 JSON 中出现的字段, 不支持的配�
 
 ### Community 114 - "Community 114"
 Cohesion: 0.05
-Nodes (24): Bottle, Try to convert the parameter into something WSGI compatible and set         corr, The bottle WSGI-interface., Each instance of :class:'Bottle' is a WSGI application., The bottle :class:`Route` object that matches this request., Define new attributes that are local to the bound request environment., Decorator: renders a template for a handler.         The handler can control its, Each Bottle object represents a single, distinct web application and         con (+16 more)
+Nodes (28): Bottle, HTTPError, Try to convert the parameter into something WSGI compatible and set         corr, The bottle WSGI-interface., Each instance of :class:'Bottle' is a WSGI application., The bottle :class:`Route` object that matches this request., Define new attributes that are local to the bound request environment., A subclass of :class:`HTTPResponse` that triggers error handlers. (+20 more)
 
 ### Community 115 - "Community 115"
 Cohesion: 0.06
 Nodes (30): Commit 规范, PR 检查清单, PR 流程, 一次性搭建, 代码规范, 分支策略, 合规红线 R1-R6, 合规约束（强制） (+22 more)
 
 ### Community 116 - "Community 116"
-Cohesion: 0.11
-Nodes (24): 17670(), 19123(), 19219(), 21986(), 25911(), 29817(), 35749(), 42824() (+16 more)
+Cohesion: 0.08
+Nodes (40): 17670(), 19123(), 19219(), 19748(), 21986(), 25911(), 29817(), 35749() (+32 more)
 
 ### Community 117 - "Community 117"
-Cohesion: 0.05
-Nodes (25): _hval(), JSONPlugin, Add an additional response header, not removing duplicates., WSGI conform list of (header, value) tuples., This plugin applies the :func:`view` decorator to all routes with a         `tem, Create a virtual package that redirects imports (see PEP 302)., Add a new value to the list of values for this key., This class manages a list of search paths and helps to find and open         app (+17 more)
+Cohesion: 0.15
+Nodes (9): Turn all capturing groups in a regular expression pattern into         non-captu, A Router is an ordered collection of route->target pairs. It is used to, Add a filter. The provided function is called with the configuration         str, Add a new rule or replace the target for an existing rule., Build an URL by filling the wildcards in a rule., Return a (target, url_args) tuple or raise HTTPError(400/404/405)., Return a string that matches a named route, _re_flatten() (+1 more)
 
 ### Community 118 - "Community 118"
 Cohesion: 0.12
@@ -995,8 +1035,8 @@ Cohesion: 0.25
 Nodes (3): validate_target() 目标合法性校验, CIDR 网段返回 False（R2 合规红线）, TestValidateTarget
 
 ### Community 123 - "Community 123"
-Cohesion: 0.08
-Nodes (47): Any, Aborts execution and causes a 303 or 302 redirect, depending on         the HTTP, redirect(), 翻译一个点号键。      查找顺序：目标语言 → 默认语言 → 键名本身，保证永不抛错、永不返回空白。      Args:         key: 点号键, translate(), api_docs(), _compliance_block(), dashboard() (+39 more)
+Cohesion: 0.07
+Nodes (49): Any, Any, Aborts execution and causes a 303 or 302 redirect, depending on         the HTTP, redirect(), mock_device_payload(), mock_device_report_json(), mock_device_rows(), mock_device_summary() (+41 more)
 
 ### Community 124 - "Community 124"
 Cohesion: 0.10
@@ -1011,8 +1051,8 @@ Cohesion: 0.13
 Nodes (14): 3.1 文档交付清单, CODEBUDDY-v049-docs：v0.0.49 合规审计文档全套, 🔧 pyproject.toml 最终化, 一、项目上下文（简短）, 七、关联资源, 三、任务详情, 二、⚠️ 合规约束片段（必读）, 五、验收清单 (+6 more)
 
 ### Community 127 - "Community 127"
-Cohesion: 0.10
-Nodes (21): CODEX.md — LightShield 集群 · Codex Agent, v0.0.03 — validator.py（R2 防线）, v0.0.06 — web_vuln_scanner.py（Web 漏洞检测）🟢 已解锁, 一、集群定位, 七、Graphify 知识图谱, 三、合规红线（每次任务必须遵守）, 🆕 三阶段全项目审计 — 你的 Phase 2 角色（v0.0.40+）, 九、v0.0.16 审查任务 ✅ 已完成 (+13 more)
+Cohesion: 0.11
+Nodes (18): CODEX.md — LightShield 集群 · Codex Agent, Codex 全任务完成统计, v0.0.01-10（已完成）, v0.0.03 — validator.py（R2 防线）, v0.0.06 — web_vuln_scanner.py（Web 漏洞检测）🟢 已解锁, v0.0.11-30, v0.3.x（新阶段——能力扩展）, 一、集群定位 (+10 more)
 
 ### Community 128 - "Community 128"
 Cohesion: 0.29
@@ -1023,8 +1063,8 @@ Cohesion: 0.33
 Nodes (5): 2026-05-30, LightShield 项目初始化, 下一步, 关键决策, 完成事项
 
 ### Community 130 - "Community 130"
-Cohesion: 0.06
-Nodes (23): object, cached_property, DictProperty, lazy_attribute, MultipartError, _MultipartParser, _MultipartPart, _parse_http_header() (+15 more)
+Cohesion: 0.14
+Nodes (11): MultipartError, _MultipartParser, _MultipartPart, The values of :attr:`forms` and :attr:`files` combined into a single, Return the actual name of a given charset or common alias while     rejecting pr, Iterate over a binary file-like object (crlf terminated) line by             lin, Return a MultiPart iterator. Can only be called once., Return true if the data is fully buffered in memory. (+3 more)
 
 ### Community 132 - "Community 132"
 Cohesion: 0.29
@@ -1036,7 +1076,7 @@ Nodes (7): 依赖就绪, 十三、v0.0.24 详细任务 + 启动提示词 🟢 �
 
 ### Community 134 - "Community 134"
 Cohesion: 0.08
-Nodes (21): PortScanner, 生成开放端口摘要（用于报告）          Returns:             格式化的端口摘要文本, 端口扫描器 — 资产发现的入口      封装 NmapAdapter，提供更友好的扫描接口：     - 快速扫描（top 100 端口）     - 全量扫, 快速扫描 — Top 100 端口，适合日常检查, 全量扫描 — Top 1000 端口，适合初次评估, 自定义端口范围扫描          Args:             target: 扫描目标             ports: 端口范围（如 "80,, 分析扫描结果的端口分布          Returns:             {                 "total": 总端口数,, _make_result() (+13 more)
+Nodes (20): PortScanner, 生成开放端口摘要（用于报告）          Returns:             格式化的端口摘要文本, 端口扫描器 — 资产发现的入口      封装 NmapAdapter，提供更友好的扫描接口：     - 快速扫描（top 100 端口）     - 全量扫, 快速扫描 — Top 100 端口，适合日常检查, 全量扫描 — Top 1000 端口，适合初次评估, 自定义端口范围扫描          Args:             target: 扫描目标             ports: 端口范围（如 "80,, 分析扫描结果的端口分布          Returns:             {                 "total": 总端口数,, _make_result() (+12 more)
 
 ### Community 135 - "Community 135"
 Cohesion: 0.08
@@ -1055,8 +1095,8 @@ Cohesion: 0.13
 Nodes (14): 代码规范, 任务：v0.0.37 Web UI 增强 —— 4 个子任务, 修改的模板, ⚠️ 关键合规约束（每项都要遵守）, 子任务 1：加固脚本下载按钮, 子任务 2：SSE 实时进度推送, 子任务 3：暗色/亮色主题切换, 子任务 4：仪表板搜索 + 筛选 (+6 more)
 
 ### Community 139 - "Community 139"
-Cohesion: 0.06
-Nodes (37): 25264(), 2955(), 45951(), 80345(), 81214(), arrayLikeToArray_arrayLikeToArray(), assembleLineNumberStyles(), check() (+29 more)
+Cohesion: 0.09
+Nodes (27): 25264(), 2955(), 45951(), 80345(), 81214(), arrayLikeToArray_arrayLikeToArray(), assembleLineNumberStyles(), check() (+19 more)
 
 ### Community 140 - "Community 140"
 Cohesion: 0.08
@@ -1075,8 +1115,12 @@ Cohesion: 0.08
 Nodes (25): A.1 集群定位, A.2 核心能力, A.3 任务分配, A.4 🆕 三阶段全项目审计 — 你的 Phase 1 角色（v0.0.40+）, A.5 MCP 配置, A.5 审查报告模板, B.1 集群定位, B.2 核心能力（与集群所有 Agent 正交） (+17 more)
 
 ### Community 145 - "Community 145"
-Cohesion: 0.12
-Nodes (9): 26657(), createStore(), createStoreWithMiddleware(), formatProdErrorMessage(), objMap(), objReduce(), Store, systemExtend() (+1 more)
+Cohesion: 0.15
+Nodes (5): 26657(), objMap(), objReduce(), Store, systemExtend()
+
+### Community 147 - "Community 147"
+Cohesion: 0.07
+Nodes (16): actions_show(), changeMode(), createStore(), createStoreWithMiddleware(), extractFromDoc(), formatProdErrorMessage(), getDoc(), makeFetchJSON() (+8 more)
 
 ### Community 148 - "Community 148"
 Cohesion: 0.08
@@ -1084,7 +1128,7 @@ Nodes (24): 2.1 🎯 特种部队出动准则（何时用你）, 2.2 ⚠️ 什�
 
 ### Community 154 - "Community 154"
 Cohesion: 0.04
-Nodes (47): scan, compliance_r1, compliance_r2, compliance_r3, compliance_r4, compliance_r5, compliance_r6, compliance_title (+39 more)
+Nodes (52): scan, compliance_r1, compliance_r2, compliance_r3, compliance_r4, compliance_r5, compliance_r6, compliance_title (+44 more)
 
 ### Community 159 - "Community 159"
 Cohesion: 0.08
@@ -1095,8 +1139,8 @@ Cohesion: 0.18
 Nodes (24): captureSegment(), charFromCodepoint(), _class(), composeNode(), fromHexCode(), generateError(), is_EOL(), is_FLOW_INDICATOR() (+16 more)
 
 ### Community 171 - "Community 171"
-Cohesion: 0.13
-Nodes (9): _fake_response(), Web 漏洞扫描器补充测试 — v0.0.45 T2 边界/异常路径覆盖。, 返回 WebVulnScanner 实例。, 正常响应无 SQL 注入特征 → 返回空。, enumerate_directories 补充。, scanner(), TestDetectSqliErrors, TestDetectXssErrors (+1 more)
+Cohesion: 0.09
+Nodes (11): _fake_response(), Web 漏洞扫描器补充测试 — v0.0.45 T2 边界/异常路径覆盖。, 返回 WebVulnScanner 实例。, scan_types 不含 sqli/xss 时跳过对应检测。, 正常响应无 SQL 注入特征 → 返回空。, enumerate_directories 补充。, scanner(), TestDetectSqliErrors (+3 more)
 
 ### Community 172 - "Community 172"
 Cohesion: 0.20
@@ -1107,8 +1151,8 @@ Cohesion: 0.08
 Nodes (17): _ensure_execute(), _ensure_ownership(), R4 所有权确认：未传参数时必须交互输入 YES。      C-002: 捕获 EOFError，非交互环境（CI/管道）优雅降级。, 危险操作二次确认：未预确认时必须交互输入 EXECUTE。      v0.0.38：Docker 沙箱执行确认（隔离，不改宿主机）。     v0.0.40：, 解析 Bark Key：CLI 参数 > 环境变量 > 配置文件。, _resolve_bark_key(), CLI 辅助函数单元测试 — v0.0.45 T2 cli.py 覆盖率提升。, TestEnsureExecute (+9 more)
 
 ### Community 179 - "Community 179"
-Cohesion: 0.03
-Nodes (78): NmapAdapter, 解析 Nmap XML 输出为 ScanResult          Args:             xml_output: Nmap -oX 输出的 X, Nmap 扫描适配器 — 端口扫描 + 服务识别 + OS 探测      封装 nmap 命令行工具，解析 XML 输出为结构化 ScanResult。, 标记扫描结果中的高危端口为 VulnFinding          对照 HIGH_RISK_PORTS 字典，将开放的已知高危端口         转换为, 返回 ["port_scan", "service_detect", "os_detect"], 目标合法性校验——委托给 TargetValidator, 执行 Nmap 扫描          Args:             target: 扫描目标（单 IP/域名）             **kwargs, ArgumentParser (+70 more)
+Cohesion: 0.04
+Nodes (66): NmapAdapter, 解析 Nmap XML 输出为 ScanResult          Args:             xml_output: Nmap -oX 输出的 X, Nmap 扫描适配器 — 端口扫描 + 服务识别 + OS 探测      封装 nmap 命令行工具，解析 XML 输出为结构化 ScanResult。, 标记扫描结果中的高危端口为 VulnFinding          对照 HIGH_RISK_PORTS 字典，将开放的已知高危端口         转换为, 返回 ["port_scan", "service_detect", "os_detect"], 目标合法性校验——委托给 TargetValidator, 执行 Nmap 扫描          Args:             target: 扫描目标（单 IP/域名）             **kwargs, ArgumentParser (+58 more)
 
 ### Community 182 - "Community 182"
 Cohesion: 0.15
@@ -1120,7 +1164,7 @@ Nodes (20): 1.1 问题：Web 层绕过 core 直接穿透到下层, 1.2 为什么
 
 ### Community 184 - "Community 184"
 Cohesion: 0.02
-Nodes (155): BaseAdapter, LightShield 适配器抽象基类  定义所有扫描适配器的统一接口。新增任何扫描能力只需实现此基类。, 所有扫描适配器的抽象基类      新增扫描能力只需：     1. 继承 BaseAdapter     2. 实现 validate_target / sc, 初始化适配器。          Args:         name: 适配器名称（用于日志和审计）, 目标合法性校验          所有对外操作的前置关口。默认委托给 TargetValidator.validate()，         子类可添加额外的工, 执行扫描，返回结构化结果          实现要点：         1. 调用 validate_target() 前置校验         2. 构造并执, 返回该适配器支持的能力列表          Returns:             能力标识列表，如 ["port_scan", "service_dete, 扫描结果统一数据结构——所有适配器返回此格式      Attributes:         status: 扫描状态（completed / failed (+147 more)
+Nodes (141): BaseAdapter, LightShield 适配器抽象基类  定义所有扫描适配器的统一接口。新增任何扫描能力只需实现此基类。, 所有扫描适配器的抽象基类      新增扫描能力只需：     1. 继承 BaseAdapter     2. 实现 validate_target / sc, 初始化适配器。          Args:         name: 适配器名称（用于日志和审计）, 目标合法性校验          所有对外操作的前置关口。默认委托给 TargetValidator.validate()，         子类可添加额外的工, 执行扫描，返回结构化结果          实现要点：         1. 调用 validate_target() 前置校验         2. 构造并执, 返回该适配器支持的能力列表          Returns:             能力标识列表，如 ["port_scan", "service_dete, 扫描结果统一数据结构——所有适配器返回此格式      Attributes:         status: 扫描状态（completed / failed (+133 more)
 
 ### Community 185 - "Community 185"
 Cohesion: 0.10
@@ -1144,7 +1188,7 @@ Nodes (21): closed_loop, col_port, col_severity, col_status, col_type, confirm_e
 
 ### Community 190 - "Community 190"
 Cohesion: 0.10
-Nodes (21): description, example, type, properties, generated, rollback_filename, rollback_path, script_filename (+13 more)
+Nodes (21): description, example, type, description, example, type, properties, action_count (+13 more)
 
 ### Community 191 - "Community 191"
 Cohesion: 0.17
@@ -1167,8 +1211,8 @@ Cohesion: 0.33
 Nodes (3): _gen_audit_id() 审计 ID 生成, 审计 ID 以 HARDEN-WIN- 开头, TestGenAuditId
 
 ### Community 196 - "Community 196"
-Cohesion: 0.18
-Nodes (5): 基于响应差异的 SQL 注入检测，不做数据提取或写操作。, XSS 检测：只检查字符串是否未转义回显，不在浏览器中执行。, 优先使用显式参数，否则从 URL 查询串解析参数。, 根据错误信息、状态码和延迟生成 SQL 注入证据。, 把 requests.Response 转为可比较快照。
+Cohesion: 0.16
+Nodes (10): DesktopServer, _install_windows_icon(), main(), Path, 通过 Win32 为源码窗口设置图标，不依赖 pywebview 的非通用参数。, 启动原生窗口，窗口关闭后完整回收本地服务。, 可在线程中启动并可靠关闭的本机 WSGI 服务。, _resource_path() (+2 more)
 
 ### Community 197 - "Community 197"
 Cohesion: 0.17
@@ -1187,8 +1231,8 @@ Cohesion: 0.11
 Nodes (18): 1. 架构（Architecture）, 2. 安全（Security）, 3. 性能（Performance）, 4. 代码质量（Code Quality）, 5. 测试（Testing）, 8.1 审查隔离三阶段, 8.2 审查者角色与 Inherited Drift 风险矩阵, 8.3 审查输出规范（防 Inherited Drift） (+10 more)
 
 ### Community 201 - "Community 201"
-Cohesion: 0.11
-Nodes (12): Web 漏洞检测扫描器 — 自研脚本引擎。, 委托给 TargetValidator，并允许 Web URL 先抽取主机名后校验。, 主扫描入口：依次执行 SQL 注入、XSS、目录枚举并汇总为 ScanResult。, 基于内置小字典枚举常见敏感路径，无递归、无暴力破解。, 统一 HTTP GET：限速、超时、异常捕获。, 比较永真/永假响应差异，降低单一响应误报。, 提取页面标题；bs4 不可用时使用轻量正则兜底。, 将域名/IP 转为 URL；已有 http/https URL 时保持原样。 (+4 more)
+Cohesion: 0.03
+Nodes (50): BaseAdapter, Web 漏洞检测扫描器 — 自研脚本引擎。, 委托给 TargetValidator，并允许 Web URL 先抽取主机名后校验。, 主扫描入口：依次执行 SQL 注入、XSS、目录枚举并汇总为 ScanResult。, 基于响应差异的 SQL 注入检测，不做数据提取或写操作。, XSS 检测：只检查字符串是否未转义回显，不在浏览器中执行。, 基于内置小字典枚举常见敏感路径，无递归、无暴力破解。, 统一 HTTP GET：限速、超时、异常捕获。 (+42 more)
 
 ### Community 202 - "Community 202"
 Cohesion: 0.14
@@ -1203,8 +1247,8 @@ Cohesion: 0.12
 Nodes (16): CB-ENV-001：LightShield 开发环境安全搬迁（C盘→D/E盘）, Step 1：现状确认（只读，不做任何修改）, Step 2：在 D 盘安装 Python 3.12, Step 3：在 E 盘项目目录创建 venv, Step 4：在 venv 内安装全部依赖, Step 5：安装 pre-commit hooks, Step 6：设置四个 User 级环境变量, Step 7：运行全量测试验证 (+8 more)
 
 ### Community 205 - "Community 205"
-Cohesion: 0.09
-Nodes (19): 19748(), 9404(), AncestorLineage, append(), Cache, canDereference(), canResolve(), clean() (+11 more)
+Cohesion: 0.19
+Nodes (6): 检查实际版本是否落在 CVE 的影响范围内      Args:         actual: 实际检测到的版本字符串         rules: [(mi, _version_matches(), 多条区间按 OR 逻辑——落在任一区间即匹配, 无 min_version 时匹配所有低于 max 的版本, _version_matches() 区间判断, TestVersionMatches
 
 ### Community 206 - "Community 206"
 Cohesion: 0.11
@@ -1215,8 +1259,8 @@ Cohesion: 0.12
 Nodes (16): 二十、v0.0.40 🧪 Phase 2 可行性边界验证 — 当前任务, 你的角色, 八荣八耻检查, 分级标准, 发现总览, 合规检查, 审查报告 — v0.0.40 CC 自写代码交叉审查, 核心方法：反证法 + 穷举边界 (+8 more)
 
 ### Community 208 - "Community 208"
-Cohesion: 0.12
-Nodes (11): SandboxExecutor, get_executor(), 按后端名返回沙箱执行器实例。      Args:         backend: 沙箱后端标识             - "docker" — Docke, get_executor("host") → HostExecutor 实例。, get_executor("docker") → DockerSandboxExecutor（不破 v0.0.38）。, 不支持的 backend → ValueError。, executor(), 沙箱执行器单元测试（v0.0.38）。  覆盖 LightShield R1 + R4 合规防线： - execute() 危险操作闸门：未确认 → REJEC (+3 more)
+Cohesion: 0.17
+Nodes (9): SandboxExecutor, get_executor(), 按后端名返回沙箱执行器实例。      Args:         backend: 沙箱后端标识             - "docker" — Docke, get_executor("host") → HostExecutor 实例。, get_executor("docker") → DockerSandboxExecutor（不破 v0.0.38）。, 不支持的 backend → ValueError。, TestGetExecutorHost, backend='docker' → DockerSandboxExecutor。 (+1 more)
 
 ### Community 209 - "Community 209"
 Cohesion: 0.15
@@ -1233,10 +1277,6 @@ Nodes (12): 1. Nuclei Pre-Execution Policy, 2. Distribution Integrity, 3. R4 Fai
 ### Community 212 - "Community 212"
 Cohesion: 0.28
 Nodes (16): get, get, get, get, description, operationId, parameters, security (+8 more)
-
-### Community 213 - "Community 213"
-Cohesion: 0.15
-Nodes (7): ArrayElement(), BooleanElement(), ItemsVisitor, PredicateVisitor, StringElement(), toRefractedElement(), visitors_json_schema_ItemsVisitor_ItemsVisitor
 
 ### Community 214 - "Community 214"
 Cohesion: 0.13
@@ -1264,7 +1304,7 @@ Nodes (15): description, example, type, type, confirm_ownership, scan_types, des
 
 ### Community 220 - "Community 220"
 Cohesion: 0.04
-Nodes (47): scan, compliance_r1, compliance_r2, compliance_r3, compliance_r4, compliance_r5, compliance_r6, compliance_title (+39 more)
+Nodes (52): scan, compliance_r1, compliance_r2, compliance_r3, compliance_r4, compliance_r5, compliance_r6, compliance_title (+44 more)
 
 ### Community 221 - "Community 221"
 Cohesion: 0.17
@@ -1288,23 +1328,23 @@ Nodes (13): target, task_id, description, properties, required, type, ScanAccept
 
 ### Community 226 - "Community 226"
 Cohesion: 0.07
-Nodes (22): BaseTemplate, CheetahTemplate, Jinja2Template, load(), load_app(), MakoTemplate, Return a new :class:`Request` with a shallow :attr:`environ` copy., Returns a copy of self. (+14 more)
+Nodes (21): abort(), BaseTemplate, CheetahTemplate, items(), Jinja2Template, MakoTemplate, Return a new :class:`Request` with a shallow :attr:`environ` copy., Returns a copy of self. (+13 more)
 
 ### Community 227 - "Community 227"
-Cohesion: 0.05
-Nodes (42): §0 目标与非目标, §1 交付形态与技术选型, §2 信息架构, 3.1 颜色（深色为默认）, 3.2 字体, 3.3 间距 / 圆角 / 阴影, §3 设计令牌（Design Tokens）, 4.1 布局 (+34 more)
+Cohesion: 0.25
+Nodes (8): 5.1 总览 `/`, 5.2 扫描 `/scan`, 5.3 结果 `/findings`, 5.4 加固 `/harden`, 5.5 设备 `/devices`（全新）, 5.6 历史 `/history`, 5.7 设置 `/settings`, §5 页面规格
 
 ### Community 228 - "Community 228"
-Cohesion: 0.13
-Nodes (6): handleSchemaIdentifier(), JSONSchemaVisitor, MixedFieldsVisitor, ObjectElement(), open_api_3_1_schema_SchemaVisitor, retrieveFixedFields()
+Cohesion: 0.12
+Nodes (9): ArrayElement(), BooleanElement(), handleSchemaIdentifier(), MixedFieldsVisitor, ObjectElement(), open_api_3_1_schema_SchemaVisitor, PredicateVisitor, retrieveFixedFields() (+1 more)
 
 ### Community 229 - "Community 229"
-Cohesion: 0.08
-Nodes (29): create_desktop_app(), DesktopBootstrap, DesktopServer, _install_windows_icon(), main(), Flask, Path, LightShield 原生桌面外壳：回环 WSGI 服务 + pywebview 窗口。 (+21 more)
+Cohesion: 0.10
+Nodes (20): LightShield 全局配置管理  支持：   - YAML 配置文件加载   - 环境变量覆盖（LS_ 前缀）   - 单例模式   - MSF 白名单/, create_desktop_app(), DesktopBootstrap, Flask, LightShield 原生桌面外壳：回环 WSGI 服务 + pywebview 窗口。, 创建复用既有鉴权与 CSRF 流程的桌面应用。, 一次性桌面启动令牌，令牌消费或撤销后均不可再次使用。, 把启动令牌校验挂到既有 Flask 请求流程。 (+12 more)
 
 ### Community 230 - "Community 230"
-Cohesion: 0.08
-Nodes (16): dict, _cli_parse(), _cli_patch(), ConfigDict, _ImportRedirect, _main(), A dict-like configuration storage with additional support for         namespaces, Load values from a Python module.             Import a python module by name and (+8 more)
+Cohesion: 0.09
+Nodes (15): dict, _cli_parse(), _cli_patch(), ConfigDict, JSONPlugin, _main(), A dict-like configuration storage with additional support for         namespaces, Load values from ``*.ini`` style config files using configparser.              I (+7 more)
 
 ### Community 231 - "Community 231"
 Cohesion: 0.14
@@ -1319,8 +1359,8 @@ Cohesion: 0.23
 Nodes (11): Decision-state guards for security-sensitive roadmap work., AssetRegistry must not rely on the rejected batch-authorization design., The active progress document must expose all three security blocks., The planning view must not disagree with the active progress document., The central index must record the R2 decision as returned for revision., Read a governance document from the repository root., _read(), test_decision_log_does_not_mark_all_v052_adrs_accepted() (+3 more)
 
 ### Community 234 - "Community 234"
-Cohesion: 0.09
-Nodes (18): HostExecutor, 真机执行器始终可用——在宿主机上运行不需要外部依赖。          Returns:             True（宿主机的 subprocess 能力, 在宿主机本机直接执行加固脚本——APPLY 模式执行后端。      继承 SandboxExecutor 的模板方法：execute() 已做闸门 + 校验, 初始化真机执行器。          Args:             timeout: 默认执行超时秒数（真机执行比 Docker 快，默认 120s 已充, SandboxExecutor, LightShield v0.0.40 — HostExecutor 单元测试  测试目标：   - HostExecutor.is_available() 始, Mock subprocess 测试——不受平台限制。, Mock subprocess.Popen → SUCCESS。 (+10 more)
+Cohesion: 0.21
+Nodes (7): HostExecutor, 真机执行器始终可用——在宿主机上运行不需要外部依赖。          Returns:             True（宿主机的 subprocess 能力, 在宿主机本机直接执行加固脚本——APPLY 模式执行后端。      继承 SandboxExecutor 的模板方法：execute() 已做闸门 + 校验, 初始化真机执行器。          Args:             timeout: 默认执行超时秒数（真机执行比 Docker 快，默认 120s 已充, SandboxExecutor, 真实执行测试（使用临时文件，不 mock）。, TestHostExecutorExecution
 
 ### Community 235 - "Community 235"
 Cohesion: 0.15
@@ -1331,8 +1371,8 @@ Cohesion: 0.15
 Nodes (13): description, example, type, description, example, type, findings, ports (+5 more)
 
 ### Community 237 - "Community 237"
-Cohesion: 0.15
-Nodes (13): description, properties, required, type, description, example, type, password (+5 more)
+Cohesion: 0.22
+Nodes (9): properties, description, example, type, password, username, description, example (+1 more)
 
 ### Community 238 - "Community 238"
 Cohesion: 0.15
@@ -1348,11 +1388,11 @@ Nodes (11): ① 分层语义自洽, ② ADR vs 实现对照, ③ 跨模块接口
 
 ### Community 241 - "Community 241"
 Cohesion: 0.08
-Nodes (20): cookie_decode(), cookie_encode(), cookie_is_encoded(), depr(), FileCheckerThread, _lscmp(), parse_auth(), Return the content of a cookie. To read a `Signed Cookie`, the             `secr (+12 more)
+Nodes (21): cookie_decode(), cookie_encode(), cookie_is_encoded(), depr(), http_date(), _lscmp(), parse_auth(), Return the content of a cookie. To read a `Signed Cookie`, the             `secr (+13 more)
 
 ### Community 242 - "Community 242"
-Cohesion: 0.09
-Nodes (22): app, common, all, back, brand, console, findings, loading (+14 more)
+Cohesion: 0.17
+Nodes (12): common, all, back, brand, console, findings, loading, ports (+4 more)
 
 ### Community 243 - "Community 243"
 Cohesion: 0.17
@@ -1400,7 +1440,7 @@ Nodes (10): 一、项目上下文, 七、代码/产出规范, 三、任务目标
 
 ### Community 254 - "Community 254"
 Cohesion: 0.06
-Nodes (15): BaseResponse, http_date(), items(), LocalResponse, Storage class for a response body as well as headers and cookies.          This, Create a new response object.          :param body: The response body as one of, The HTTP status line as a string (e.g. ``404 Not Found``)., The HTTP status code as an integer (e.g. 404). (+7 more)
+Nodes (26): BaseResponse, _hkey(), html_escape(), html_quote(), _hval(), LocalResponse, _parse_http_header(), _parse_qsl() (+18 more)
 
 ### Community 255 - "Community 255"
 Cohesion: 0.18
@@ -1427,8 +1467,8 @@ Cohesion: 0.20
 Nodes (9): info, description, license, title, version, name, openapi, servers (+1 more)
 
 ### Community 261 - "Community 261"
-Cohesion: 0.08
-Nodes (16): _closeiter, getargspec(), makelist(), This only exists to be able to attach a .close method to iterators that, Return a generator for routes that match the signature (name, args)     of the f, This class wraps a route callback along with route specific metadata and, The route callback with all plugins applied. This property is             create, Forget any cached values. The next time :attr:`call` is accessed,             al (+8 more)
+Cohesion: 0.14
+Nodes (9): This class wraps a route callback along with route specific metadata and, The route callback with all plugins applied. This property is             create, Forget any cached values. The next time :attr:`call` is accessed,             al, Do all on-demand work immediately (useful for debugging)., Yield all Plugins affecting this route., Return the callback. If the callback is a decorated function, try to, Return a list of argument names the callback (most likely) accepts             a, Lookup a config field and return its value, first checking the             route (+1 more)
 
 ### Community 262 - "Community 262"
 Cohesion: 0.07
@@ -1475,12 +1515,12 @@ Cohesion: 0.22
 Nodes (9): content, description, headers, application/octet-stream, application/pdf, text/event-stream, text/plain, Content-Disposition (+1 more)
 
 ### Community 273 - "Community 273"
-Cohesion: 0.22
-Nodes (9): description, example, type, description, example, type, properties, code (+1 more)
+Cohesion: 0.15
+Nodes (13): description, example, type, description, example, type, description, properties (+5 more)
 
 ### Community 274 - "Community 274"
 Cohesion: 0.22
-Nodes (9): schemas, description, required, type, description, required, type, ErrorEnvelope (+1 more)
+Nodes (9): schemas, description, required, type, description, required, type, HardenResult (+1 more)
 
 ### Community 275 - "Community 275"
 Cohesion: 0.22
@@ -1491,8 +1531,8 @@ Cohesion: 0.07
 Nodes (27): harden, apply, apply_host_mismatch, apply_locked_hint, apply_ready_hint, col_action, col_problem, col_risk (+19 more)
 
 ### Community 277 - "Community 277"
-Cohesion: 0.09
-Nodes (22): devices, all_ok, baseline_title, col_check, col_note, col_result, empty, empty_hint (+14 more)
+Cohesion: 0.08
+Nodes (25): devices, all_ok, baseline_title, col_check, col_note, col_result, empty, empty_hint (+17 more)
 
 ### Community 279 - "Community 279"
 Cohesion: 0.11
@@ -1531,12 +1571,12 @@ Cohesion: 0.22
 Nodes (8): 一、背景（一句话）, 七、验收标准, 三、产出文件（2 个新文件）, 二、⚠️ 合规约束, 五、字符串清单（键 → 中文值；逐字复制到 zh-CN.json）, 八、调用方式, 六、约束（Flash 特化）, 四、文件结构规范
 
 ### Community 288 - "Community 288"
-Cohesion: 0.29
-Nodes (7): nav, docs, logout, theme_dark, theme_light, toggle_dark, toggle_light
+Cohesion: 0.11
+Nodes (17): app, docs, subtitle, title, footer, notice, _meta, code (+9 more)
 
 ### Community 289 - "Community 289"
-Cohesion: 0.09
-Nodes (22): devices, all_ok, baseline_title, col_check, col_note, col_result, empty, empty_hint (+14 more)
+Cohesion: 0.08
+Nodes (25): devices, all_ok, baseline_title, col_check, col_note, col_result, empty, empty_hint (+17 more)
 
 ### Community 290 - "Community 290"
 Cohesion: 0.29
@@ -1571,8 +1611,8 @@ Cohesion: 0.43
 Nodes (3): context_tree_createNode(), context_tree_updateNode(), ContextTree
 
 ### Community 298 - "Community 298"
-Cohesion: 0.10
-Nodes (18): Response, abort(), HTTPError, HTTPResponse, parse_date(), parse_range_header(), _rangeiter(), If the ``Content-Type`` header is ``application/json`` or             ``applicat (+10 more)
+Cohesion: 0.09
+Nodes (16): Response, _closeiter, HTTPResponse, makelist(), parse_date(), parse_range_header(), _rangeiter(), A subclass of :class:`Response` that can be raised or returned from request (+8 more)
 
 ### Community 300 - "Community 300"
 Cohesion: 0.11
@@ -1615,16 +1655,16 @@ Cohesion: 0.11
 Nodes (18): history, col_report, col_summary, col_time, col_type, filter_aria, keyword, keyword_ph (+10 more)
 
 ### Community 310 - "Community 310"
-Cohesion: 0.17
-Nodes (6): NucleiAdapter, 安全标签模板的 JSONL 输出应正确解析。, 同一 template-id 只保留第一条。, Nuclei 未安装时应返回 FAILED。, TestParseJsonlOutput, TestSuggestRemediation
+Cohesion: 0.14
+Nodes (7): NucleiAdapter, 严重程度映射应覆盖所有 Nuclei 级别。, 安全标签模板的 JSONL 输出应正确解析。, 同一 template-id 只保留第一条。, TestNucleiAdapterBasics, TestParseJsonlOutput, TestSuggestRemediation
 
 ### Community 311 - "Community 311"
 Cohesion: 0.16
 Nodes (9): allitems(), FormsDict, Form values parsed from an `url-encoded` or `multipart/form-data`             en, A :class:`FormsDict` with the combined values of :attr:`query` and             :, File uploads parsed from `multipart/form-data` encoded POST or PUT             r, WSGI conform status line (latin1-encodeable), This :class:`MultiDict` subclass is used to store request form data.         Add, Returns a copy with all keys and values de- or recoded to match             :att (+1 more)
 
 ### Community 312 - "Community 312"
-Cohesion: 0.33
-Nodes (4): LightShieldCore.execute_hardening 集成测试。, Core 钩子未确认 → REJECTED（默认 Docker 执行器，闸门先拦截）。, Core 钩子委托给注入的执行器，并写审计日志。, TestCoreHook
+Cohesion: 0.14
+Nodes (13): 0. 我核实过的事实（结论可信，不必重新怀疑）, ① `test_apply_rejected_no_rollback` —— **测试设计缺陷，而且掩盖了真实覆盖缺口**, 1. 三条的定性（我判的，你按这个修）, ②③ 两个页面用例 —— **模块级全局态污染**, 2. 硬性约束, 3. 验收（要能自己证明，不要只报数字）, 4. 交付时请附, 5.1 规则 (+5 more)
 
 ### Community 313 - "Community 313"
 Cohesion: 0.40
@@ -1643,8 +1683,8 @@ Cohesion: 0.40
 Nodes (5): v0.0.03 — validator.py smoke test（直接复制到 VM 终端执行）, v0.0.05 — Nmap 适配器沙箱测试, v0.0.08 — 🔴 MSF 适配器沙箱测试（最关键）, v0.0.10 — 🔴 MVP 端到端回归测试（Gate E）, 各版本可复制启动提示词
 
 ### Community 317 - "Community 317"
-Cohesion: 0.12
-Nodes (7): FileUpload, HeaderProperty, Search in self.environ for additional user defined attributes., Wrapper for a single file uploaded via ``multipart/form-data``., Return the value of a header within the multipart part., Name of the file on the client file system, but normalized to ensure, Save file to disk or copy its content to an open file(-like) object.
+Cohesion: 0.06
+Nodes (16): object, cached_property, DictProperty, FileUpload, HeaderProperty, lazy_attribute, Search in self.environ for additional user defined attributes., Property that maps to a key in a local dict-like attribute. (+8 more)
 
 ### Community 318 - "Community 318"
 Cohesion: 0.14
@@ -1663,12 +1703,12 @@ Cohesion: 0.22
 Nodes (8): Path, Template policy must run before every Nuclei subprocess., Caller tag overrides may narrow policy but never expand it., A safe-looking tag cannot mask a blocked side-effecting tag., Remote templates cannot bypass local provenance review., Nuclei workflows can compose unreviewed templates and are denied., The original directory must never reach the Nuclei process., TestPreExecutionTemplateReview
 
 ### Community 322 - "Community 322"
-Cohesion: 0.40
-Nodes (3): JsonFileRepository 边界与异常路径。, 月份目录中包含非目录文件时不影响 list_by_target。, TestEdgeCases
+Cohesion: 0.18
+Nodes (6): 从 YAML 或 JSON 文件加载配置          自动检测格式（.yaml / .json），然后应用环境变量覆盖。          Args:, 从字典批量更新配置字段          使用 dataclasses.fields() 自动发现所有配置字段，         新增字段无需手动维护映射表。, 校验 MSF 白名单/黑名单配置（合规 R5）          确保白名单中不包含黑名单路径前缀。          Returns:, 校验全部配置的合法性          Returns:             (是否合法, 警告列表), 无效 JSON 响应抛出 ValueError, ValueError
 
 ### Community 323 - "Community 323"
-Cohesion: 0.12
-Nodes (9): main(), 从定稿 SVG 生成 LightShield 多尺寸图标。, 渲染七档 PNG，并生成 app.ico 与 app-256.png。, RuntimeError, Bottle application handling this request., The arguments extracted from the URL., 基线扫描异常 → ClosedLoopResult（不抛异常）。, 仓库异常 → 返回 None（不抛异常）。 (+1 more)
+Cohesion: 0.09
+Nodes (13): main(), 从定稿 SVG 生成 LightShield 多尺寸图标。, 渲染七档 PNG，并生成 app.ico 与 app-256.png。, RuntimeError, EventletServer, GeventServer, Bottle application handling this request., The arguments extracted from the URL. (+5 more)
 
 ### Community 324 - "Community 324"
 Cohesion: 0.25
@@ -1679,16 +1719,12 @@ Cohesion: 0.40
 Nodes (3): 不存在的路由应返回 JSON 格式的 404。, 错误的方法应返回 JSON 格式的 405。, TestErrorHandling
 
 ### Community 327 - "Community 327"
-Cohesion: 0.22
-Nodes (6): list, AppStack, Use this application as default for all module-level shortcuts., A stack-like list. Calling it returns the head of the stack., Return the current default application., Add a new :class:`Bottle` instance to the stack
+Cohesion: 0.10
+Nodes (12): list, AppStack, _ImportRedirect, load(), load_app(), Use this application as default for all module-level shortcuts., Load values from a Python module.             Import a python module by name and, A stack-like list. Calling it returns the head of the stack. (+4 more)
 
 ### Community 328 - "Community 328"
-Cohesion: 0.20
-Nodes (5): SimpleNamespace, Mock nuclei 成功执行时应返回 COMPLETED 结果。, Nuclei -version 失败时应返回 FAILED。, 非法目标应在 subprocess 执行前拦截。, Nuclei 超时应返回 FAILED 并包含超时信息。
-
-### Community 330 - "Community 330"
-Cohesion: 0.33
-Nodes (8): Any, mock_device_payload(), mock_device_rows(), mock_device_summary(), 设备自查模块 —— **前端 mock 数据**。  TODO: 后端接入后替换 ===================== 后端尚未提供板端安全基线接口（`r, 把 mock 负载摊平成表格行（三态已解析）。      TODO: 后端接入后替换。      Returns:         每行含 ``key`` /, 汇总 mock 设备的未达标项数量与资源水位。      TODO: 后端接入后替换。      Returns:         ``failing``（未达, 返回设备自查 mock 负载。      TODO: 后端接入后替换为真实接口调用。      Returns:         符合《附：与板端自查模块的接口
+Cohesion: 0.19
+Nodes (8): SimpleNamespace, scan() 方法 mock subprocess 测试。, Mock nuclei 成功执行时应返回 COMPLETED 结果。, Nuclei 未安装时应返回 FAILED。, Nuclei -version 失败时应返回 FAILED。, 非法目标应在 subprocess 执行前拦截。, Nuclei 超时应返回 FAILED 并包含超时信息。, TestScanWithMockSubprocess
 
 ### Community 331 - "Community 331"
 Cohesion: 0.25
@@ -1706,6 +1742,10 @@ Nodes (4): isAdditiveMutation(), isJsonPatch(), isMutation(), isPatch()
 Cohesion: 0.25
 Nodes (8): _canonical_component_name(), _component_from_cpe(), _extract_nvd_component_range(), _iter_nvd_cpe_matches(), 将 NVD CPE vendor/product 片段映射为组件规范名。, 从 CPE 2.3 字符串中推断 LightShield 组件名。, 递归收集 NVD configurations.nodes 下的 cpeMatch 条目。, 从 NVD configurations 中提取组件名、最小版本和修复前上界。
 
+### Community 335 - "Community 335"
+Cohesion: 0.21
+Nodes (10): evaluate_scan_mode(), mode_requires_nmap(), NmapAvailability, probe_nmap(), nmap 可用性探测与扫描模式可行性判定。  现状问题 -------- 本机未安装 nmap 时，``NmapAdapter.scan()`` 抛 ``Fil, 该扫描模式是否依赖 nmap。      Args:         mode: ``"full"`` / ``"asset"`` / ``"vuln"``。, 判定「扫描模式 + nmap 可用性」→ 能不能跑 + 该做什么。      三条分支：      1. nmap 可用 → 允许，提示「nmap 可用：<ve, 是否存在**不依赖 nmap** 的扫描模式（永远有，但显式暴露出来便于断言）。 (+2 more)
+
 ### Community 337 - "Community 337"
 Cohesion: 0.33
 Nodes (5): Archive, Week of 2026-06-08, Week of 2026-06-22, Week of 2026-06-29, Week of 2026-07-06
@@ -1719,20 +1759,20 @@ Cohesion: 0.29
 Nodes (7): [0.0.45] - 2026-07-01, [0.0.49] - 2026-07-07, Added, Added, Changed, Changed, Security
 
 ### Community 341 - "Community 341"
-Cohesion: 0.33
-Nodes (5): _extract_all_imports(), 确保没有模块导入其他模块的私有成员（_private / __dunder）, 确保 lightshield/ 下没有使用 from __future__ 之外的 broken imports, 从 Python 文件中提取所有 import 语句      Returns:         [(module_name, imported_name, l, _scan_python_files()
+Cohesion: 0.14
+Nodes (7): core.submit_scan → load_scan 往返。, submit_scan 返回 task_id。, 不存在的 scan_id → 空推荐列表。, GET /api/scan/<task_id>/stream — SSE 实时推送。, 未登录 → 401（API 路由返回 JSON 401，非 302 重定向）。, TestApiScanStream, TestScanPersistence
 
 ### Community 342 - "Community 342"
 Cohesion: 0.67
 Nodes (3): schema, application/x-www-form-urlencoded, content
 
 ### Community 347 - "Community 347"
-Cohesion: 0.40
-Nodes (5): Codex 全任务完成统计, v0.0.01-10（已完成）, v0.0.11-30, v0.3.x（新阶段——能力扩展）, 八、Codex 版本任务总览（全 20 版本）
+Cohesion: 0.20
+Nodes (6): This class manages a list of search paths and helps to find and open         app, Add a new path to the list of search paths. Return False if the             path, Iterate over all existing files in all registered paths., Search for a resource and return an absolute file path, or `None`., Find a resource and return a file object, or raise IOError., ResourceManager
 
 ### Community 352 - "Community 352"
 Cohesion: 0.20
-Nodes (5): enumerate_directories() 敏感目录枚举, HTTP 200 的敏感路径被报告为 sensitive_dir, HTTP 401 的路径报告为 LOW 级别, SENSITIVE_DIRS 列表长度 ≤200, TestEnumerateDirectories
+Nodes (10): 10.1 `.progress` 必须有填充子元素契约（曾导致进度条完全不显示）, 10.2 `.stepper` 三段**同显**，不是互斥切换（曾导致流程死锁）, 10.3 外壳类名归属（消除双写）, 10.4 页面级 CSS 的字面量规则（原文自相矛盾，现明确）, 10.5 扫描页三段式列宽, 10.6 「结果」与既有 `/report/<id>` 的关系（刻意并存，不是重复实现）, 10.7 加固页「手输目标主机名」的判定口径, 10.8 设备 mock 的模块命名 (+2 more)
 
 ### Community 354 - "Community 354"
 Cohesion: 0.40
@@ -1744,23 +1784,23 @@ Nodes (5): CodeBuddy 任务 — v0.0.40 closed_loop i18n 文案补全, 你的任
 
 ### Community 358 - "Community 358"
 Cohesion: 0.33
-Nodes (5): [0.0.10] - 2026-06-09, [0.0.42] - 2026-06-28, Added, Changed, Fixed
+Nodes (5): [0.0.10] - 2026-06-09, [0.0.41] - 2026-06-28, Added, Changed, Fixed
 
 ### Community 359 - "Community 359"
 Cohesion: 0.50
 Nodes (3): _DesktopRequestHandler, 不把含一次性 token 的 URL 写入终端日志。, WSGIRequestHandler
 
-### Community 360 - "Community 360"
-Cohesion: 0.50
-Nodes (4): description, example, type, action_count
-
 ### Community 362 - "Community 362"
 Cohesion: 0.33
 Nodes (6): [0.0.31] – [0.0.37] - 2026-06-14 ~ 2026-06-15, [0.0.39] - 2026-06-20, Added, Added, Changed, Changed
 
-### Community 366 - "Community 366"
+### Community 367 - "Community 367"
 Cohesion: 0.29
-Nodes (3): 只保留安全相关响应头和 Server，避免 services 记录膨胀。, 从 Server 头提取首个产品标识，保留版本信息便于展示。, 从 URL 提取端口，未显式指定时按协议回退。
+Nodes (5): _match_header() 响应头匹配细节。, Header 名大小写不敏感，pattern 使用子串匹配。, Header 存在但 pattern 不匹配时返回 None。, HTTP 服务未携带 headers 字段时返回 None。, TestMatchHeader
+
+### Community 371 - "Community 371"
+Cohesion: 0.20
+Nodes (6): LightShield v0.0.40 — HostExecutor 单元测试  测试目标：   - HostExecutor.is_available() 始, Mock subprocess 测试——不受平台限制。, Mock subprocess.Popen → SUCCESS。, Mock subprocess.Popen → FAILED。, Mock subprocess.Popen + communicate → TimeoutExpired → TIMEOUT。, TestHostExecutorWithMock
 
 ### Community 455 - "Community 455"
 Cohesion: 0.50
@@ -1794,29 +1834,97 @@ Nodes (3): [0.0.46] - 2026-07-02, Added, Changed
 Cohesion: 0.67
 Nodes (3): [0.0.47] - 2026-07-03, Added, Changed
 
-### Community 479 - "Community 479"
+### Community 467 - "Community 467"
+Cohesion: 0.22
+Nodes (5): MAX_CONCURRENT_SCANS == 20, MIN_SCAN_INTERVAL == 5.0, MAX_TARGETS_PER_SESSION == 1, DEFAULT_SCAN_TIMEOUT == 30, TestComplianceConstants
+
+### Community 468 - "Community 468"
+Cohesion: 0.22
+Nodes (4): 服务版本匹配（ssh 7.6 < 8.9）, 服务指纹匹配 — 已有 weak_password finding, HTTP header 规则按响应头内容命中, TestMatch
+
+### Community 469 - "Community 469"
+Cohesion: 0.22
+Nodes (4): HostExecutor 始终可用，不依赖外部运行时。, 未传 confirm_execute → REJECTED（基类闸门）。, 脚本不存在 → REJECTED（基类安全校验）。, TestHostExecutorBasic
+
+### Community 470 - "Community 470"
+Cohesion: 0.25
+Nodes (8): 九、v0.0.16 审查任务 ✅ 已完成, 任务背景, 依赖就绪状态（v0.0.08 — 最后一个任务）, 启动提示词（直接复制到 Codex）, 审查结果, 审查维度, 审查范围（4 个文件）, 输出要求
+
+### Community 478 - "Community 478"
+Cohesion: 0.36
+Nodes (3): consumesOptionsFor(), getParameterSchema(), ParameterRow
+
+### Community 481 - "Community 481"
+Cohesion: 0.25
+Nodes (3): _parse_semver() 语义版本解析, "8.9p1" → (8, 9, 1) 降级处理, TestParseSemver
+
+### Community 482 - "Community 482"
+Cohesion: 0.29
+Nodes (6): §0 目标与非目标, §9 总验收清单, LightShield 桌面化设计规格 v1.0, 目标, 附：与板端自查模块的接口约定（供后续实施）, 非目标（本轮明确不做）
+
+### Community 485 - "Community 485"
+Cohesion: 0.33
+Nodes (6): 4.1 布局, 4.2 容器, 4.3 数据展示, 4.4 操作, 4.5 反馈, §4 组件清单
+
+### Community 491 - "Community 491"
+Cohesion: 0.33
+Nodes (4): ScanStatus 枚举值存在性（含 v0.0.04 新增的 PARTIAL / CANCELLED）, ScanStatus.{name}.value == {value}, ScanStatus 包含全部 6 个成员, TestScanStatusEnum
+
+### Community 492 - "Community 492"
+Cohesion: 0.33
+Nodes (6): api_docs(), 切换界面语言：合法语言写入 session，随后重定向回来源页。      仅接受白名单语言代码；非法值静默忽略（不报错）。重定向目标经同源校验，     防止, 返回安全的重定向目标：仅允许同源 Referer，否则回登录页。, 渲染应用内 Swagger UI（自托管资产），可视化 /static/openapi.json。      公开页面（与已公开的 openapi.json 一, _safe_referrer(), set_language()
+
+### Community 500 - "Community 500"
+Cohesion: 0.50
+Nodes (4): 3.1 颜色（深色为默认）, 3.2 字体, 3.3 间距 / 圆角 / 阴影, §3 设计令牌（Design Tokens）
+
+### Community 501 - "Community 501"
+Cohesion: 0.50
+Nodes (4): 6.1 图形概念, 6.2 规格, 6.3 各处用途, §6 应用标识（图标）
+
+### Community 502 - "Community 502"
+Cohesion: 0.50
+Nodes (4): 7.1 打包形态, 7.2 桌面快捷方式, 7.3 首次启动, §7 桌面快捷方式与安装包
+
+### Community 503 - "Community 503"
+Cohesion: 0.50
+Nodes (4): §8 Kimi / MiniMax 分工, Kimi —— 应用外壳 + 设计系统 + 打包, MiniMax —— 页面重制 + 设备模块, 协作接口（必须遵守）
+
+### Community 504 - "Community 504"
+Cohesion: 0.50
+Nodes (4): script_filename, description, example, type
+
+### Community 509 - "Community 509"
 Cohesion: 0.67
-Nodes (3): [0.0.41] - 2026-06-28, Changed, Fixed
+Nodes (3): [0.0.42] - 2026-06-28, Changed, Fixed
+
+### Community 510 - "Community 510"
+Cohesion: 0.67
+Nodes (3): §1 交付形态与技术选型, 启动流程（关键：不要固定端口、不要无鉴权）, 结论：pywebview + PyInstaller（onedir）
+
+### Community 511 - "Community 511"
+Cohesion: 0.67
+Nodes (3): §2 信息架构, 主导航形态, 路由表（建议；后端路由名可沿用既有 `pages.py`）
 
 ## Knowledge Gaps
-- **2457 isolated node(s):** `block-dangerous-git.sh script`, `PreToolUse`, `allow`, `PreToolUse`, `PreToolUse` (+2452 more)
+- **2492 isolated node(s):** `block-dangerous-git.sh script`, `PreToolUse`, `allow`, `PreToolUse`, `PreToolUse` (+2487 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **146 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **169 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `__()` connect `Community 5` to `Community 26`, `Community 27`, `Community 33`, `Community 40`, `Community 42`, `Community 87`, `Community 99`, `Community 100`, `Community 116`, `Community 139`, `Community 145`, `Community 147`, `Community 160`, `Community 205`, `Community 213`, `Community 228`, `Community 275`, `Community 278`, `Community 296`, `Community 297`, `Community 299`, `Community 308`, `Community 333`, `Community 344`, `Community 345`, `Community 346`, `Community 348`, `Community 351`, `Community 353`, `Community 355`, `Community 356`, `Community 361`, `Community 364`, `Community 365`, `Community 367`, `Community 369`, `Community 370`, `Community 375`, `Community 376`, `Community 377`, `Community 378`, `Community 379`, `Community 380`, `Community 381`, `Community 382`, `Community 383`, `Community 384`, `Community 385`, `Community 386`, `Community 387`, `Community 388`, `Community 389`, `Community 390`, `Community 391`, `Community 392`, `Community 393`, `Community 394`, `Community 395`, `Community 396`, `Community 397`, `Community 398`, `Community 399`, `Community 400`, `Community 401`, `Community 402`, `Community 403`, `Community 404`, `Community 405`, `Community 406`, `Community 407`, `Community 408`, `Community 409`, `Community 410`, `Community 411`, `Community 412`, `Community 413`, `Community 414`, `Community 415`, `Community 416`, `Community 417`, `Community 418`, `Community 419`, `Community 420`, `Community 421`, `Community 422`, `Community 423`, `Community 424`, `Community 425`, `Community 426`, `Community 427`, `Community 428`, `Community 429`, `Community 430`, `Community 431`, `Community 432`, `Community 433`, `Community 434`, `Community 435`, `Community 436`, `Community 437`, `Community 438`, `Community 439`, `Community 440`, `Community 441`, `Community 442`, `Community 443`, `Community 444`, `Community 445`, `Community 446`, `Community 447`, `Community 448`, `Community 449`, `Community 450`, `Community 451`, `Community 468`?**
-  _High betweenness centrality (0.241) - this node is a cross-community bridge._
+- **Why does `__()` connect `Community 5` to `Community 513`, `Community 514`, `Community 515`, `Community 516`, `Community 24`, `Community 26`, `Community 27`, `Community 33`, `Community 40`, `Community 42`, `Community 99`, `Community 100`, `Community 116`, `Community 139`, `Community 145`, `Community 147`, `Community 160`, `Community 213`, `Community 228`, `Community 275`, `Community 278`, `Community 296`, `Community 297`, `Community 299`, `Community 308`, `Community 329`, `Community 330`, `Community 333`, `Community 343`, `Community 344`, `Community 345`, `Community 346`, `Community 348`, `Community 350`, `Community 351`, `Community 353`, `Community 355`, `Community 356`, `Community 360`, `Community 361`, `Community 364`, `Community 365`, `Community 366`, `Community 369`, `Community 370`, `Community 375`, `Community 376`, `Community 377`, `Community 378`, `Community 379`, `Community 380`, `Community 381`, `Community 382`, `Community 383`, `Community 384`, `Community 385`, `Community 386`, `Community 387`, `Community 388`, `Community 389`, `Community 390`, `Community 391`, `Community 392`, `Community 393`, `Community 394`, `Community 395`, `Community 396`, `Community 397`, `Community 398`, `Community 399`, `Community 400`, `Community 401`, `Community 402`, `Community 403`, `Community 404`, `Community 405`, `Community 406`, `Community 407`, `Community 408`, `Community 409`, `Community 410`, `Community 411`, `Community 412`, `Community 413`, `Community 414`, `Community 415`, `Community 416`, `Community 417`, `Community 418`, `Community 419`, `Community 420`, `Community 421`, `Community 422`, `Community 423`, `Community 424`, `Community 425`, `Community 426`, `Community 427`, `Community 428`, `Community 429`, `Community 430`, `Community 431`, `Community 432`, `Community 433`, `Community 434`, `Community 435`, `Community 436`, `Community 437`, `Community 438`, `Community 439`, `Community 440`, `Community 441`, `Community 442`, `Community 443`, `Community 444`, `Community 445`, `Community 446`, `Community 447`, `Community 448`, `Community 449`, `Community 450`, `Community 451`, `Community 459`, `Community 478`, `Community 479`, `Community 483`, `Community 484`, `Community 486`, `Community 487`, `Community 488`, `Community 489`, `Community 493`, `Community 494`, `Community 495`, `Community 496`, `Community 497`, `Community 505`, `Community 506`, `Community 507`, `Community 508`?**
+  _High betweenness centrality (0.233) - this node is a cross-community bridge._
 - **Why does `AppStack` connect `Community 327` to `Community 41`?**
-  _High betweenness centrality (0.223) - this node is a cross-community bridge._
-- **Why does `9404()` connect `Community 205` to `Community 33`, `Community 99`, `Community 100`, `Community 5`, `Community 327`, `Community 40`, `Community 42`, `Community 116`, `Community 26`, `Community 27`?**
-  _High betweenness centrality (0.223) - this node is a cross-community bridge._
-- **Are the 175 inferred relationships involving `ScanStatus` (e.g. with `BaseAdapter` and `ScanResult`) actually correct?**
-  _`ScanStatus` has 175 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 161 inferred relationships involving `ScanResult` (e.g. with `RiskLevel` and `ScanStatus`) actually correct?**
-  _`ScanResult` has 161 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.221) - this node is a cross-community bridge._
+- **Why does `9404()` connect `Community 116` to `Community 33`, `Community 99`, `Community 100`, `Community 5`, `Community 327`, `Community 40`, `Community 42`, `Community 26`, `Community 27`?**
+  _High betweenness centrality (0.221) - this node is a cross-community bridge._
+- **Are the 178 inferred relationships involving `ScanStatus` (e.g. with `BaseAdapter` and `ScanResult`) actually correct?**
+  _`ScanStatus` has 178 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 164 inferred relationships involving `ScanResult` (e.g. with `RiskLevel` and `ScanStatus`) actually correct?**
+  _`ScanResult` has 164 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 154 inferred relationships involving `RiskLevel` (e.g. with `BaseAdapter` and `ScanResult`) actually correct?**
   _`RiskLevel` has 154 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `block-dangerous-git.sh script`, `PreToolUse`, `allow` to the rest of the system?**
-  _3602 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _3656 weakly-connected nodes found - possible documentation gaps or missing edges._
