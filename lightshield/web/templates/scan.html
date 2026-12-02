@@ -1,0 +1,378 @@
+{% extends "base_app.html" %}
+{% block active_nav %}scan{% endblock %}
+{% block title %}{{ t('app.scan.title') }} - {{ t('common.brand') }}{% endblock %}
+{% block page_title %}{{ t('app.scan.title') }}{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ t('app.scan.subtitle') }}</p>{% endblock %}
+
+{% block content %}
+<div class="scan-grid">
+
+  {# ── 左列：目标输入 ─────────────────────────────────── #}
+  <section class="card scan-target">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.scan.target_title') }}</h2>
+    </div>
+    <div class="field">
+      <label class="field-label" for="scan-target">{{ t('app.scan.target_label') }}</label>
+      <textarea class="input" id="scan-target" name="target" rows="4"
+                placeholder="{{ t('app.scan.target_ph') }}" aria-describedby="scan-target-hint"></textarea>
+      <p class="field-hint" id="scan-target-hint">{{ t('app.scan.target_hint') }}</p>
+    </div>
+    <p class="form-error" id="scan-error" role="alert" hidden></p>
+  </section>
+
+  {# ── 中列：扫描配置 ───────────────────────────────────── #}
+  <section class="card scan-config">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.scan.config_title') }}</h2>
+    </div>
+
+    <div class="banner banner--info" role="note">
+      <strong class="banner-title">{{ t('app.scan.compliance_title') }}</strong>
+      <ul class="banner-list">
+        <li>{{ t('app.scan.compliance_r1') }}</li>
+        <li>{{ compliance.lines.r2 }}</li>
+        <li>{{ compliance.lines.r3 }}</li>
+        <li>{{ compliance.lines.r4 }}</li>
+        <li>{{ compliance.lines.r5 }}</li>
+        <li>{{ compliance.lines.r6 }}</li>
+      </ul>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="scan-mode">{{ t('app.scan.mode_label') }}</label>
+      <select class="select" id="scan-mode" name="scan_mode">
+        <option value="full">{{ t('app.scan.mode_full') }}</option>
+        <option value="asset">{{ t('app.scan.mode_asset') }}</option>
+        <option value="vuln">{{ t('app.scan.mode_vuln') }}</option>
+      </select>
+      <p class="field-hint">{{ t('app.scan.mode_hint') }}</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="scan-concurrency">{{ t('app.scan.concurrency_label') }}</label>
+      <input class="input" id="scan-concurrency" name="concurrency" type="number"
+             min="1" max="{{ compliance.max_concurrent_scans }}" value="{{ compliance.max_concurrent_scans }}">
+      <p class="field-hint">{{ compliance.concurrency_hint }}</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="scan-interval">{{ t('app.scan.interval_label') }}</label>
+      <input class="input" id="scan-interval" name="interval" type="number"
+             min="{{ compliance.min_scan_interval }}" step="1" value="{{ compliance.min_scan_interval }}">
+      <p class="field-hint">{{ compliance.interval_hint }}</p>
+    </div>
+
+    <label class="field-check" for="confirm-ownership">
+      <input id="confirm-ownership" name="confirm_ownership" type="checkbox">
+      <span>{{ t('app.scan.confirm_own') }}</span>
+    </label>
+
+    <button class="btn btn--primary btn--block" id="start-scan-button" type="button">{{ t('app.scan.start') }}</button>
+  </section>
+
+  {# ── 右列：实时进度 ───────────────────────────────────── #}
+  <section class="card scan-progress" aria-label="{{ t('app.scan.progress_aria') }}">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.scan.progress_title') }}</h2>
+      <span class="status-pill is-running" id="scan-status-pill">{{ t('app.scan.idle') }}</span>
+    </div>
+
+    <div class="progress" id="scan-progress" role="progressbar"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+         aria-label="{{ t('app.scan.progress_aria') }}">
+      <span class="progress__bar" id="scan-progress-bar"></span>
+    </div>
+
+    <div class="scan-metrics">
+      <div class="scan-metric">
+        <span class="scan-metric-label">{{ t('app.scan.phase') }}</span>
+        <strong class="scan-metric-value" id="scan-phase">{{ t('app.scan.phase_idle') }}</strong>
+      </div>
+      <div class="scan-metric">
+        <span class="scan-metric-label">{{ t('common.ports') }}</span>
+        <strong class="scan-metric-value mono-cell" id="scan-ports">0</strong>
+      </div>
+      <div class="scan-metric">
+        <span class="scan-metric-label">{{ t('common.findings') }}</span>
+        <strong class="scan-metric-value mono-cell" id="scan-findings">0</strong>
+      </div>
+      <div class="scan-metric">
+        <span class="scan-metric-label">{{ t('app.scan.elapsed') }}</span>
+        <strong class="scan-metric-value mono-cell" id="scan-elapsed">0.0s</strong>
+      </div>
+    </div>
+
+    <div class="card-head scan-feed-head">
+      <h3 class="card-title">{{ t('app.scan.feed_title') }}</h3>
+      <span class="card-head-note" id="scan-task-id"></span>
+    </div>
+
+    <ul class="scan-feed" id="scan-feed" aria-live="polite">
+      <li class="scan-feed-empty">{{ t('app.scan.feed_empty') }}</li>
+    </ul>
+
+    <div class="scan-actions" id="scan-actions" hidden>
+      <a class="btn btn--primary" id="scan-report-link" href="#">{{ t('dashboard.view_report') }}</a>
+      <a class="btn btn--ghost" id="scan-harden-link" href="#">{{ t('dashboard.harden') }}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // 与 dashboard.html 的校验规则保持一致（服务端 TargetValidator 会再校验一次）。
+  const scanTypeMap = {
+    full: null,
+    asset: ["port_scan", "service_detect"],
+    vuln: ["web_vuln", "weak_password", "component_check"],
+  };
+  const terminalScanStates = ["completed", "partial", "failed"];
+
+  const targetInput = document.getElementById("scan-target");
+  const modeSelect = document.getElementById("scan-mode");
+  const concurrencyInput = document.getElementById("scan-concurrency");
+  const intervalInput = document.getElementById("scan-interval");
+  const ownershipCheckbox = document.getElementById("confirm-ownership");
+  const startButton = document.getElementById("start-scan-button");
+  const scanError = document.getElementById("scan-error");
+  const statusPill = document.getElementById("scan-status-pill");
+  const progressBar = document.getElementById("scan-progress-bar");
+  const progressBox = document.getElementById("scan-progress");
+  const phaseValue = document.getElementById("scan-phase");
+  const portsValue = document.getElementById("scan-ports");
+  const findingsValue = document.getElementById("scan-findings");
+  const elapsedValue = document.getElementById("scan-elapsed");
+  const feed = document.getElementById("scan-feed");
+  const taskIdLabel = document.getElementById("scan-task-id");
+  const actions = document.getElementById("scan-actions");
+  const reportLink = document.getElementById("scan-report-link");
+  const hardenLink = document.getElementById("scan-harden-link");
+
+  // 后端常量注入的合规边界（不在前端写死）
+  const MAX_CONCURRENCY = {{ compliance.max_concurrent_scans }};
+  const MIN_INTERVAL = {{ compliance.min_scan_interval }};
+
+  function setScanError(message) {
+    scanError.textContent = message;
+    scanError.hidden = !message;
+  }
+
+  function hasObviousTargetProblem(target) {
+    if (!target) return window.t("dashboard.err_no_target");
+    if (/\s/.test(target)) return window.t("dashboard.err_target_space");
+    if (target.includes("://")) return window.t("dashboard.err_target_url");
+    if (target.includes("/") || target.includes("?") || target.includes("#")) return window.t("dashboard.err_target_path");
+    if (target.startsWith("*.")) return window.t("dashboard.err_target_wildcard");
+    if (/^\d{1,3}(?:\.\d{1,3}){3}-/.test(target)) return window.t("dashboard.err_target_range");
+    return "";
+  }
+
+  // 阶段推导：端口 → 服务 → 漏洞 → 组件（设计文档 §5.2）
+  function derivePhase(status, ports, findings) {
+    if (status === "failed") return window.t("app.scan.phase_failed");
+    if (status === "completed" || status === "partial") return window.t("app.scan.phase_done");
+    if (findings > 0) return window.t("app.scan.phase_vuln");
+    if (ports > 0) return window.t("app.scan.phase_service");
+    return window.t("app.scan.phase_port");
+  }
+
+  function estimateProgress(state, data = {}) {
+    if (state === "idle") return 0;
+    if (terminalScanStates.includes(state)) return 100;
+    const ports = Number(data.ports ?? 0);
+    const findings = Number(data.findings ?? 0);
+    return Math.min(88, 18 + ports * 5 + findings * 7);
+  }
+
+  function setPill(text, variant) {
+    statusPill.textContent = text;
+    statusPill.className = "status-pill " + variant;
+  }
+
+  function appendFeed(text, meta, isNew) {
+    const empty = feed.querySelector(".scan-feed-empty");
+    if (empty) empty.remove();
+    const li = document.createElement("li");
+    li.className = "scan-feed-item" + (isNew ? " is-new" : "");
+    const body = document.createElement("span");
+    body.className = "scan-feed-text";
+    body.textContent = text;
+    const note = document.createElement("span");
+    note.className = "scan-feed-meta";
+    note.textContent = meta;
+    li.appendChild(body);
+    li.appendChild(note);
+    feed.appendChild(li);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function renderProgress(data) {
+    const state = data.status || "running";
+    const ports = Number(data.ports ?? 0);
+    const findings = Number(data.findings ?? 0);
+    const previousFindings = Number(findingsValue.textContent || 0);
+
+    const progress = estimateProgress(state, data);
+    progressBar.style.setProperty("--progress", `${progress}%`);
+    progressBox.setAttribute("aria-valuenow", String(Math.round(progress)));
+    phaseValue.textContent = derivePhase(state, ports, findings);
+    portsValue.textContent = String(ports);
+    findingsValue.textContent = String(findings);
+    elapsedValue.textContent = `${Number(data.duration_seconds ?? 0).toFixed(1)}s`;
+
+    const delta = findings - previousFindings;
+    if (delta > 0) {
+      appendFeed(
+        window.tf("app.scan.feed_new_findings", { count: delta }),
+        window.tf("app.scan.feed_meta", { ports: ports, findings: findings, elapsed: Number(data.duration_seconds ?? 0).toFixed(1) }),
+        true
+      );
+    } else {
+      appendFeed(
+        window.t("app.scan.feed_tick"),
+        window.tf("app.scan.feed_meta", { ports: ports, findings: findings, elapsed: Number(data.duration_seconds ?? 0).toFixed(1) }),
+        false
+      );
+    }
+  }
+
+  function parseEventPayload(event) {
+    try {
+      return JSON.parse(event.data || "{}");
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function pollScan(taskId, attempt = 0) {
+    return fetch(`/api/scan/${encodeURIComponent(taskId)}`, { credentials: "same-origin" })
+      .then((response) => response.json())
+      .then((data) => {
+        renderProgress(data);
+        if (terminalScanStates.includes(data.status)) return data;
+        if (attempt > 120) return data;
+        return new Promise((resolve) => window.setTimeout(() => resolve(pollScan(taskId, attempt + 1)), 1500));
+      });
+  }
+
+  function watchScan(taskId) {
+    if (!window.EventSource) return pollScan(taskId);
+
+    return new Promise((resolve, reject) => {
+      const source = new EventSource(`/api/scan/${encodeURIComponent(taskId)}/stream`);
+      let closed = false;
+
+      source.onmessage = (event) => renderProgress(parseEventPayload(event));
+
+      source.addEventListener("done", (event) => {
+        closed = true;
+        source.close();
+        const data = parseEventPayload(event);
+        renderProgress(data);
+        setPill(window.t("app.scan.done"), "is-ok");
+        startButton.disabled = false;
+        startButton.textContent = window.t("app.scan.start");
+        if (data.status === "completed" || data.status === "partial") {
+          actions.hidden = false;
+          reportLink.href = `/report/${encodeURIComponent(taskId)}`;
+          hardenLink.href = `/harden/${encodeURIComponent(taskId)}`;
+        }
+        resolve(data);
+      });
+
+      source.addEventListener("timeout", (event) => {
+        closed = true;
+        source.close();
+        const data = parseEventPayload(event);
+        setPill(window.t("app.scan.failed"), "is-bad");
+        startButton.disabled = false;
+        startButton.textContent = window.t("app.scan.start");
+        appendFeed(window.t("dashboard.timeout_detail"), "", false);
+        resolve(data);
+      });
+
+      source.addEventListener("error", (event) => {
+        if (!("data" in event)) return;
+        closed = true;
+        source.close();
+        const data = parseEventPayload(event);
+        reject(new Error(data.message || window.t("dashboard.err_sse_connect")));
+      });
+
+      source.onerror = () => {
+        if (closed) return;
+        closed = true;
+        source.close();
+        appendFeed(window.t("dashboard.sse_interrupt_detail"), "", false);
+        pollScan(taskId).then(resolve).catch(reject);
+      };
+    });
+  }
+
+  startButton.addEventListener("click", async () => {
+    setScanError("");
+    actions.hidden = true;
+
+    const target = targetInput.value.trim();
+    const targetProblem = hasObviousTargetProblem(target);
+    if (targetProblem) {
+      setScanError(targetProblem);
+      return;
+    }
+
+    const concurrency = Number(concurrencyInput.value);
+    if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > MAX_CONCURRENCY) {
+      setScanError(window.tf("app.scan.err_concurrency", { max: MAX_CONCURRENCY }));
+      return;
+    }
+
+    const interval = Number(intervalInput.value);
+    if (!Number.isFinite(interval) || interval < MIN_INTERVAL) {
+      setScanError(window.tf("app.scan.err_interval", { min: MIN_INTERVAL }));
+      return;
+    }
+
+    if (!ownershipCheckbox.checked) {
+      setScanError(window.t("dashboard.err_r4"));
+      return;
+    }
+
+    startButton.disabled = true;
+    startButton.textContent = window.t("dashboard.submitting");
+    setPill(window.t("app.scan.running"), "is-running");
+    feed.innerHTML = "";
+
+    try {
+      const response = await fetch("/api/scan", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: window.LightShield.csrfHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          target,
+          scan_types: scanTypeMap[modeSelect.value],
+          confirm_ownership: true,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || window.t("dashboard.err_submit_fail"));
+      taskIdLabel.textContent = data.task_id;
+      appendFeed(window.tf("dashboard.status_scanning_detail", { task_id: data.task_id }), "", false);
+      await watchScan(data.task_id);
+    } catch (error) {
+      setPill(window.t("app.scan.failed"), "is-bad");
+      appendFeed(error.message, "", false);
+      startButton.disabled = false;
+      startButton.textContent = window.t("app.scan.start");
+    }
+  });
+
+  // 实时校验提示：输入即校验，不等到提交
+  targetInput.addEventListener("input", () => {
+    const problem = hasObviousTargetProblem(targetInput.value.trim());
+    targetInput.classList.toggle("is-invalid", Boolean(problem) && targetInput.value.trim().length > 0);
+    setScanError("");
+  });
+</script>
+{% endblock %}

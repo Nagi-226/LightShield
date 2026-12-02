@@ -1,0 +1,654 @@
+/*
+ * LightShield · 页面级布局（pages.css）
+ *
+ * 职责边界（设计文档 §8 / §10.3 / §10.4 / 派单 §3.3）：
+ *   - 本文件**只放页面独有布局**：栅格、宽度、间距、定位、溢出。
+ *   - **颜色：零字面量**（只能 var(--*) 或语义类）。
+ *   - **字号：零字面量**（只能 var(--fs-*)）。
+ *   - 布局尺寸（宽度/高度/栅格/间距）允许 px / rem 字面量。
+ *   - 组件外观（.btn / .card / .data-table / .stat-tile / .stepper …）由
+ *     components.css 负责，本文件**不重复定义**（§10.3 消除双写）。
+ *   - 外壳骨架类名（.app-shell / .app-sidebar / .app-logo / .nav-group /
+ *     .nav-item / .app-topbar / .app-content / .app-main …）同样归
+ *     components.css，这里不再出现。
+ *
+ * 校验：grep -rE "#[0-9a-fA-F]{3,6}" 本文件 → 0 行
+ */
+
+/* ==========================================================================
+ * 页面级自有类名
+ * ========================================================================== */
+
+/* TODO(§10.3): .app-sidebar-foot 归 components.css —— 当前 components.css
+ * 尚未提供该类，先在此兜底（侧栏底部三项需要吸底）。对方落地后请删除本段。 */
+.app-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+  margin-top: auto;
+  padding-top: var(--sp-4);
+}
+
+.app-version {
+  padding-left: var(--sp-2);
+}
+
+.page-subtitle {
+  margin: var(--sp-1) 0 0;
+}
+
+/* ==========================================================================
+ * 通用小件
+ * ========================================================================== */
+
+.mono-cell {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.btn--block {
+  width: 100%;
+  justify-content: center;
+}
+
+.btn--sm {
+  padding: var(--sp-1) var(--sp-2);
+}
+
+.field-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+/* legacy style.css 有全局 `input, select { width:100%; min-height:2.9rem; padding:… }`，
+   裸复选框会被当成文本框渲染（46px 白方块）。legacy 自己用 `.check-row input` 做了覆盖，
+   这里对等补上 —— 尺寸属布局，颜色走 var(--*)（§10.4）。
+   TODO: 更彻底的做法是让 style.css 的全局 input 规则不再命中 checkbox/radio。 */
+.field-check input[type="checkbox"] {
+  width: 1.05rem;
+  min-height: 1.05rem;
+  padding: 0;
+  margin: 0.16rem 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--brand);
+}
+
+.detail-subtitle {
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+
+.detail-remediation {
+  margin: 0;
+}
+
+.empty-state--page {
+  padding: var(--sp-7) var(--sp-4);
+}
+
+.is-invalid {
+  border-color: var(--danger);
+}
+
+.is-warn {
+  color: var(--warn);
+}
+
+.banner-list {
+  margin: var(--sp-2) 0 0;
+  padding-left: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* ==========================================================================
+ * §5.1 总览
+ * ========================================================================== */
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.stat-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.overview-risk,
+.overview-suggestions {
+  min-width: 0;
+}
+
+.overview-timeline {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.risk-chart {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  flex-wrap: wrap;
+}
+
+.risk-ring {
+  --p1: 0%;
+  --p2: 0%;
+  --p3: 0%;
+  --p4: 0%;
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: conic-gradient(
+    var(--sev-critical) 0 var(--p1, 0%),
+    var(--sev-high) var(--p1, 0%) var(--p2, 0%),
+    var(--sev-medium) var(--p2, 0%) var(--p3, 0%),
+    var(--sev-low) var(--p3, 0%) var(--p4, 0%),
+    var(--sev-info) var(--p4, 0%) 100%
+  );
+}
+
+.risk-ring-hole {
+  position: absolute;
+  inset: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  border-radius: 50%;
+  background: var(--bg-surface);
+}
+
+.risk-ring-hole strong {
+  font-family: var(--font-mono);
+  font-size: var(--fs-h1);
+  line-height: var(--fs-h1);
+}
+
+.risk-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 160px;
+}
+
+.risk-legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.risk-legend-count {
+  font-family: var(--font-mono);
+}
+
+/* 活动时间线 */
+/* TODO(§10.3): .timeline / .timeline-item 归 components.css —— 当前 components.css
+ * 尚未提供这两个类，先在此兜底。对方落地后请删除本段。 */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--sp-4);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--border-subtle);
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.timeline-dot {
+  position: absolute;
+  left: calc(-1 * var(--sp-4));
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.timeline-dot--harden {
+  background: var(--warn);
+}
+
+.timeline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.timeline-title {
+  overflow-wrap: anywhere;
+}
+
+.timeline-meta {
+  color: var(--text-tertiary);
+}
+
+.timeline-link {
+  align-self: flex-start;
+}
+
+/* ==========================================================================
+ * §5.2 扫描
+ * ========================================================================== */
+
+.scan-grid {
+  display: grid;
+  /* §10.5：目标输入（左）| 扫描配置（左）| 实时进度（右，flex:1，右列 ≥380px）。
+     注意：设计文档 §10.5 写的 "320px 280px minmax(380px, 1fr)" 在 1280 视口下
+     合计 320+280+380+2*16 = 996px > 可用 964px，会横向溢出 32px。
+     故前两列写成 minmax(0, Npx)：仍是 320/280 上限，空间不足时由它们让位，
+     保证右列恒 ≥380px 且不产生横向滚动（实测 scrollWidth == innerWidth）。 */
+  grid-template-columns: minmax(0, 320px) minmax(0, 280px) minmax(380px, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.scan-target,
+.scan-config,
+.scan-progress {
+  min-width: 0;
+}
+
+.scan-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0;
+}
+
+.scan-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.scan-metric-label {
+  color: var(--text-tertiary);
+}
+
+.scan-metric-value {
+  overflow-wrap: anywhere;
+}
+
+.scan-feed-head {
+  margin-top: var(--sp-2);
+}
+
+.scan-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.scan-feed-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+}
+
+.scan-feed-item.is-new {
+  border-left: 3px solid var(--brand);
+}
+
+.scan-feed-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.scan-feed-meta {
+  font-family: var(--font-mono);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.scan-feed-empty {
+  padding: var(--sp-4);
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.scan-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+/* ==========================================================================
+ * §5.3 结果
+ * ========================================================================== */
+
+.findings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.findings-list-card,
+.findings-detail-card {
+  min-width: 0;
+}
+
+.findings-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  align-items: flex-end;
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sev-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.sev-filter-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.sev-filter-count {
+  font-family: var(--font-mono);
+  color: var(--text-tertiary);
+}
+
+.findings-groups {
+  display: flex;
+  flex-direction: column;
+}
+
+.findings-group {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.findings-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  cursor: pointer;
+}
+
+.findings-group-count {
+  font-family: var(--font-mono);
+  color: var(--text-tertiary);
+}
+
+.finding-title-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.findings-nomatch {
+  padding: var(--sp-4);
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.findings-detail-card {
+  position: sticky;
+  top: var(--sp-4);
+}
+
+/* ==========================================================================
+ * §5.4 加固
+ * ========================================================================== */
+
+.stepper-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-surface-2);
+  font-family: var(--font-mono);
+  flex: 0 0 auto;
+}
+
+.harden-step {
+  margin-bottom: var(--sp-4);
+}
+
+.harden-problem {
+  display: block;
+}
+
+.harden-problem-target {
+  display: block;
+  color: var(--text-tertiary);
+}
+
+.os-switch {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.harden-script-area {
+  margin-top: var(--sp-4);
+}
+
+.harden-downloads {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.harden-verify-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+/* ==========================================================================
+ * §5.5 设备
+ * ========================================================================== */
+
+.devices-grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.devices-list-card,
+.devices-detail-card {
+  min-width: 0;
+}
+
+.devices-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.device-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.device-item.is-active {
+  border-color: var(--brand);
+}
+
+.device-item-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  margin-top: 5px;
+  flex: 0 0 auto;
+}
+
+.device-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.device-item-name {
+  overflow-wrap: anywhere;
+}
+
+.device-item-meta {
+  font-family: var(--font-mono);
+  color: var(--text-tertiary);
+}
+
+.devices-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin: 0 0 var(--sp-3);
+  color: var(--text-secondary);
+}
+
+.device-resources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.device-resource {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.device-resource-label {
+  color: var(--text-secondary);
+}
+
+.device-resource-value {
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+ * §5.6 历史 / §5.7 设置
+ * ========================================================================== */
+
+.history-card {
+  min-width: 0;
+}
+
+.history-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  align-items: flex-end;
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.theme-switch {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.lang-switch {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+/* ==========================================================================
+ * 窄屏兜底：< 1100px 折叠为单列，避免横向滚动
+ * ========================================================================== */
+
+@media (max-width: 1180px) {
+  /* §10.5：视口低于 1180px 时扫描页纵向堆叠（右列 380px 下限放不下） */
+  .scan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .findings-grid,
+  .devices-grid,
+  .settings-grid,
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-timeline {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

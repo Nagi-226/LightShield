@@ -55,6 +55,8 @@ dependencies = [
 [project.optional-dependencies]
 nmap = ["python-nmap>=0.7.0,<1.0"]  # Nmap Python 封装（当前适配器通过 subprocess 直接调用 nmap）
 web = ["Flask>=3.0,<4.0", "fpdf2>=2.8,<3.0"]  # Web/API + PDF 导出（可选依赖）
+desktop = ["pywebview>=5"]
+packaging = ["Pillow>=10", "CairoSVG>=2.7"]
 dev = [
     "pytest>=7.0",                   # 测试框架
     "pytest-cov>=4.0",               # 测试覆盖率
@@ -69,6 +71,7 @@ dev = [
 # === 命令行入口 ===
 [project.scripts]
 lightshield = "lightshield.cli:main"
+lightshield-desktop = "lightshield.desktop:main"
 
 # === 项目分类 ===
 [project.urls]

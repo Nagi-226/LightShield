@@ -1,0 +1,135 @@
+{% extends "base_app.html" %}
+{% block active_nav %}overview{% endblock %}
+{% block title %}{{ t('app.overview.title') }} - {{ t('common.brand') }}{% endblock %}
+{% block page_title %}{{ t('app.overview.title') }}{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ t('app.overview.subtitle') }}</p>{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn--primary" href="{{ url_for('pages.scan_page') }}">{{ t('app.overview.new_scan') }}</a>
+{% endblock %}
+
+{% block content %}
+<div class="overview-grid">
+
+  {# ── 4 个指标块 ─────────────────────────────────────── #}
+  <section class="stat-row" aria-label="{{ t('app.overview.stats_aria') }}">
+    <div class="stat-tile">
+      <span class="stat-tile__label">{{ t('app.overview.stat_assets') }}</span>
+      <strong>{{ stats.assets }}</strong>
+      <small>{{ t('app.overview.stat_assets_foot') }}</small>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__label">{{ t('app.overview.stat_high') }}</span>
+      <strong>{{ stats.high_risk }}</strong>
+      <small>{{ t('app.overview.stat_high_foot') }}</small>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__label">{{ t('app.overview.stat_fixable') }}</span>
+      <strong>{{ stats.fixable }}</strong>
+      <small>{{ t('app.overview.stat_fixable_foot') }}</small>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__label">{{ t('app.overview.stat_device') }}</span>
+      <strong>{{ stats.device_failing }}</strong>
+      <small>{{ t('app.overview.stat_device_foot') }}</small>
+    </div>
+  </section>
+
+  {# ── 风险分布环形 + 活动时间线 ────────────────────────── #}
+  <section class="card overview-risk">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.overview.risk_title') }}</h2>
+      <span class="card-head-note">{{ stats.risk_scope }}</span>
+    </div>
+    <div class="risk-chart">
+      {% if stats.severity_total %}
+      {# 纯 CSS conic-gradient：颜色全部来自 §3 令牌，百分比只由视图算好传进来 #}
+      <div class="risk-ring" role="img" aria-label="{{ t('app.overview.risk_aria') }}"
+           style="--p1: {{ risk_stops[0] }}%; --p2: {{ risk_stops[1] }}%; --p3: {{ risk_stops[2] }}%; --p4: {{ risk_stops[3] }}%;">
+        <div class="risk-ring-hole">
+          <strong>{{ stats.severity_total }}</strong>
+          <span>{{ t('app.overview.risk_total') }}</span>
+        </div>
+      </div>
+      <ul class="risk-legend">
+        {% for band in severity_bands %}
+        <li class="risk-legend-item">
+          <span class="sev-badge sev-badge--{{ band.key }}">{{ band.label }}</span>
+          <span class="risk-legend-count">{{ band.count }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state">
+        <span class="empty-state__icon" aria-hidden="true">◔</span>
+        <p class="empty-state-text">{{ t('app.overview.risk_empty') }}</p>
+        <a class="btn btn--primary" href="{{ url_for('pages.scan_page') }}">{{ t('app.overview.new_scan') }}</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card overview-timeline">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.overview.timeline_title') }}</h2>
+      <a class="card-head-link" href="{{ url_for('pages.history_page') }}">{{ t('app.overview.timeline_all') }}</a>
+    </div>
+    {% if timeline %}
+    <ol class="timeline">
+      {% for item in timeline %}
+      <li class="timeline-item">
+        <span class="timeline-dot timeline-dot--{{ item.kind }}" aria-hidden="true"></span>
+        <div class="timeline-body">
+          <a class="timeline-title" href="{{ url_for('pages.view_report', scan_id=item.scan_id) }}">{{ item.title }}</a>
+          <span class="timeline-meta">{{ item.meta }}</span>
+          <a class="timeline-link" href="{{ url_for('pages.harden_page', scan_id=item.scan_id) }}">{{ t('app.nav.harden') }}</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-state__icon" aria-hidden="true">◷</span>
+      <p class="empty-state-text">{{ t('app.overview.timeline_empty') }}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  {# ── 待处理建议 ──────────────────────────────────────── #}
+  <section class="card card--flush overview-suggestions">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.overview.suggestions_title') }}</h2>
+      <a class="card-head-link" href="{{ url_for('pages.harden_home') }}">{{ t('app.overview.suggestions_all') }}</a>
+    </div>
+    {% if suggestions %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ t('app.overview.col_target') }}</th>
+          <th scope="col">{{ t('app.overview.col_problem') }}</th>
+          <th scope="col">{{ t('app.overview.col_severity') }}</th>
+          <th scope="col">{{ t('app.overview.col_action') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in suggestions %}
+        <tr>
+          <td class="mono-cell">{{ row.target }}</td>
+          <td>{{ row.problem }}</td>
+          <td><span class="sev-badge sev-badge--{{ row.severity }}">{{ row.severity_label }}</span></td>
+          <td>
+            <a class="btn btn--ghost btn--sm" href="{{ url_for('pages.harden_page', scan_id=row.scan_id) }}">{{ t('app.overview.col_action') }}</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-state__icon" aria-hidden="true">✓</span>
+      <p class="empty-state-text">{{ t('app.overview.suggestions_empty') }}</p>
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

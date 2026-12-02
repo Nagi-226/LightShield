@@ -11,6 +11,10 @@
   <a href="https://github.com/Nagi-226/LightShield"><img src="https://img.shields.io/badge/Version-0.0.51-orange.svg" alt="Version 0.0.51"></a>
 </p>
 
+<p align="center">
+  <img src="docs/images/diagram.png" alt="LightShield 核心工作流程与架构" width="100%">
+</p>
+
 LightShield（轻盾）是一款面向开发者和运维人员的**轻量级安全自检工具**。它不依赖商业安全平台或云端服务，只需一条命令即可对自有资产完成端口扫描、服务识别、漏洞检测和加固建议生成 —— 全程离线运行。
 
 **核心设计理念：轻量、可控、可审计。** 无论是个人开发者检查自己的服务器，还是团队在 CI/CD 流程中嵌入安全自检关卡，LightShield 都能以极低的门槛提供有价值的安全基线反馈。

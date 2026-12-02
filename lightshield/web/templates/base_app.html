@@ -1,0 +1,195 @@
+{#-
+  LightShield 桌面化外壳（base_app.html）
+
+  设计依据：docs/ui-design-2026-12-02.md §2 / §4.1 / §10.3
+  职责边界：本文件属于 MiniMax 的「页面重制」范围；
+            tokens.css / components.css / style.css 由另一路（Kimi）提供，
+            本文件只按类名契约引用，不改它们的实现。
+
+  §10.3 外壳类名归属：
+    .app-shell / .app-sidebar / .app-logo / .nav-group / .nav-item /
+    .app-topbar / .app-content 等**全部归 components.css**，
+    本模板只用这些类名，不在 pages.css 里重复定义（§10.3 明令禁止双写）。
+    当前高亮指示由 components.css 的 `.nav-item.is-active::before` 竖条承担，
+    因此模板里不再自造圆点元素。
+
+  导航当前页标记：子模板覆写 {% block active_nav %}，填入键名
+  （overview / scan / findings / harden / devices / history / settings）。
+-#}
+<!doctype html>
+<html lang="{{ current_lang|default('zh-CN') }}" data-theme="dark" dir="{{ locale_dir|default('ltr') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ t('common.brand') }}{% endblock %}</title>
+  <script>
+    // 主题引导：设计文档 §3.1「深色为默认」。
+    // 优先级：用户显式选择 > 系统偏好 > 深色。
+    (() => {
+      const storageKey = "ls-theme";
+      let theme = "dark";
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored === "dark" || stored === "light") {
+          theme = stored;
+        } else if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
+          theme = "light";
+        }
+      } catch (_) {
+        theme = "dark";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  {# 引入顺序：legacy style.css → 设计令牌 → 组件库 → 页面级布局 #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='pages.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="app-shell">
+
+  {# ── 左侧固定导航（220px）────────────────────────────── #}
+  <aside class="app-sidebar">
+    <a class="app-logo" href="{{ url_for('pages.overview') }}" aria-label="{{ t('common.brand') }}">
+      {{ t('common.brand') }}
+    </a>
+
+    {% set active_key = self.active_nav()|trim %}
+    <nav class="nav-group" aria-label="{{ t('common.console') }}">
+      <span class="nav-group__label">{{ t('common.console') }}</span>
+      <a class="nav-item {% if active_key == 'overview' %}is-active{% endif %}" href="{{ url_for('pages.overview') }}">
+        <span>{{ t('app.nav.overview') }}</span>
+      </a>
+      <a class="nav-item {% if active_key == 'scan' %}is-active{% endif %}" href="{{ url_for('pages.scan_page') }}">
+        <span>{{ t('app.nav.scan') }}</span>
+      </a>
+      <a class="nav-item {% if active_key == 'findings' %}is-active{% endif %}" href="{{ url_for('pages.findings_page') }}">
+        <span>{{ t('app.nav.findings') }}</span>
+      </a>
+      <a class="nav-item {% if active_key == 'harden' %}is-active{% endif %}" href="{{ url_for('pages.harden_home') }}">
+        <span>{{ t('app.nav.harden') }}</span>
+      </a>
+      <a class="nav-item {% if active_key == 'devices' %}is-active{% endif %}" href="{{ url_for('pages.devices_page') }}">
+        <span>{{ t('app.nav.devices') }}</span>
+      </a>
+      <a class="nav-item {% if active_key == 'history' %}is-active{% endif %}" href="{{ url_for('pages.history_page') }}">
+        <span>{{ t('app.nav.history') }}</span>
+      </a>
+      <a class="nav-item {% if active_key == 'settings' %}is-active{% endif %}" href="{{ url_for('pages.settings_page') }}">
+        <span>{{ t('app.nav.settings') }}</span>
+      </a>
+    </nav>
+
+    <div class="app-sidebar-foot">
+      <a class="nav-item" href="{{ url_for('pages.api_docs') }}">
+        <span>{{ t('nav.docs') }}</span>
+      </a>
+      <button class="btn btn--ghost theme-toggle" type="button" data-theme-toggle aria-pressed="false">
+        <span data-theme-icon aria-hidden="true">☀</span>
+        <span data-theme-label>{{ t('nav.theme_light') }}</span>
+      </button>
+      <span class="app-version">v{{ app_version|default('') }}</span>
+    </div>
+  </aside>
+
+  {# ── 右侧：顶栏 + 内容区 ─────────────────────────────── #}
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="app-topbar__title">
+        <h1>{% block page_title %}{{ t('common.brand') }}{% endblock %}</h1>
+        {% block page_subtitle %}{% endblock %}
+      </div>
+      <div class="app-topbar__actions">
+        {% block topbar_actions %}{% endblock %}
+        <span class="user-chip">{{ username|default(session.get("user", "admin")) }}</span>
+        <button class="btn btn--ghost" type="button" data-logout>{{ t('nav.logout') }}</button>
+      </div>
+    </header>
+
+    <main class="app-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script>
+  // i18n 桥：把当前语言的扁平翻译字典暴露给前端脚本（仅 UI 文案，无敏感数据）。
+  window.LS_LANG = {{ current_lang|default('zh-CN')|tojson }};
+  window.LS_I18N = {{ i18n_map|default({})|tojson }};
+  window.t = (key) => (window.LS_I18N && window.LS_I18N[key]) || key;
+  window.tf = (key, vars) =>
+    window.t(key).replace(/\{(\w+)\}/g, (_, name) => (vars && name in vars ? vars[name] : `{${name}}`));
+</script>
+
+<script>
+  const themeStorageKey = "ls-theme";
+
+  function currentPreferredTheme() {
+    try {
+      const stored = localStorage.getItem(themeStorageKey);
+      if (stored === "dark" || stored === "light") return stored;
+    } catch (_) {
+      // Ignore storage failures and fall back to the document default.
+    }
+    return document.documentElement.dataset.theme || "dark";
+  }
+
+  function applyTheme(theme, persist = false) {
+    const normalized = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = normalized;
+    if (persist) {
+      try {
+        localStorage.setItem(themeStorageKey, normalized);
+      } catch (_) {
+        // Theme switching still works for the current page when storage is blocked.
+      }
+    }
+
+    const toggle = document.querySelector("[data-theme-toggle]");
+    if (!toggle) return;
+    const isDark = normalized === "dark";
+    toggle.setAttribute("aria-pressed", String(isDark));
+    toggle.setAttribute("aria-label", window.t(isDark ? "nav.toggle_light" : "nav.theme_dark"));
+    const icon = toggle.querySelector("[data-theme-icon]");
+    const label = toggle.querySelector("[data-theme-label]");
+    if (icon) icon.textContent = isDark ? "☀" : "☾";
+    if (label) label.textContent = window.t(isDark ? "nav.theme_light" : "nav.theme_dark");
+  }
+
+  window.LightShield = {
+    csrfToken: document.querySelector('meta[name="csrf-token"]')?.content || "",
+    csrfHeaders(extra = {}) {
+      return { ...extra, "X-CSRF-Token": this.csrfToken };
+    },
+    setTheme: applyTheme,
+  };
+
+  applyTheme(currentPreferredTheme());
+
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme, true);
+  });
+
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-logout]");
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await fetch("/api/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: window.LightShield.csrfHeaders(),
+      });
+    } finally {
+      window.location.href = "/";
+    }
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

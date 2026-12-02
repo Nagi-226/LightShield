@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="LightShield">
+  <title>LightShield 应用图标</title>
+  <desc>盾牌轮廓与斜向光束，表示防护与照见问题。</desc>
+
+  <!-- 底板：Windows 图标规范圆角方形 -->
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#121A2B"/>
+
+  <defs>
+    <!-- 盾牌轮廓：作为光束的裁剪区 -->
+    <clipPath id="shieldClip">
+      <path d="M128 44 L186 68 V126 C186 168 160 194 128 212 C96 194 70 168 70 126 V68 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 盾牌本体 -->
+  <path d="M128 44 L186 68 V126 C186 168 160 194 128 212 C96 194 70 168 70 126 V68 Z"
+        fill="#E6EDF7"/>
+
+  <!-- 光束：从左下到右上的楔形，裁剪在盾牌内 -->
+  <g clip-path="url(#shieldClip)">
+    <polygon points="70,176 70,132 186,52 186,96" fill="#2DD4BF"/>
+    <polygon points="70,132 70,116 186,36 186,52" fill="#5EEAD4" opacity="0.85"/>
+  </g>
+
+  <!-- 缺口：光束穿出后在盾牌右上留下的断口，表达“轻”而非厚重堡垒 -->
+  <g clip-path="url(#shieldClip)">
+    <polygon points="150,44 186,44 186,96 176,101" fill="#121A2B"/>
+  </g>
+</svg>

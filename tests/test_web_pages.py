@@ -47,12 +47,15 @@ def test_index_renders_login_page_for_guest(client):
     assert "/api/login" in html
 
 
-def test_index_redirects_authenticated_user_to_dashboard(auth_client):
-    """Authenticated users should not see the login form again."""
+def test_index_serves_overview_for_authenticated_user(auth_client):
+    """Authenticated users land on the overview instead of the login form."""
     response = auth_client.get("/")
 
-    assert response.status_code == 302
-    assert response.headers["Location"].endswith("/dashboard")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "app-shell" in html
+    assert "overview-grid" in html
+    assert "login-form" not in html
 
 
 def test_dashboard_requires_login(client):
@@ -63,8 +66,8 @@ def test_dashboard_requires_login(client):
     assert response.headers["Location"].endswith("/")
 
 
-def test_dashboard_renders_scan_form_and_history(auth_client):
-    """The dashboard should render the scan form plus recent SQLite history."""
+def test_dashboard_alias_renders_overview_with_history(auth_client):
+    """/dashboard stays available as an alias and renders the overview."""
     repo = MagicMock()
     repo.list_recent.return_value = [
         {
@@ -81,17 +84,16 @@ def test_dashboard_renders_scan_form_and_history(auth_client):
         response = auth_client.get("/dashboard")
 
     assert response.status_code == 200
-    get_repo.assert_called_once_with("sqlite", db_url="data/test-lightshield.db")
+    # 总览页还要读最近一次扫描的 findings 画风险环，因此仓库会被访问多次
+    get_repo.assert_called_with("sqlite", db_url="data/test-lightshield.db")
     repo.list_recent.assert_called_once_with(limit=20)
     html = response.get_data(as_text=True)
-    assert "scan-form" in html
-    assert "confirm-ownership" in html
-    assert 'id="confirm-ownership" name="confirm_ownership"' in html
-    assert "checked" not in html.split('id="confirm-ownership"', 1)[1].split(">", 1)[0]
+    assert "overview-grid" in html
+    assert "stat-tile" in html
     assert "LS-20260614-120000-a1b2c3" in html
     assert "/report/LS-20260614-120000-a1b2c3" in html
     assert "/harden/LS-20260614-120000-a1b2c3" in html
-    assert 'name="_csrf_token"' in html
+    assert 'name="csrf-token"' in html
 
 
 def test_report_page_requires_login(client):
@@ -169,13 +171,15 @@ def test_harden_page_renders_recommendations_and_csrf(auth_client):
 
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    assert "harden-form" in html
-    assert "/api/harden/LS-20260614-120000-a1b2c3" in html
+    assert "stepper" in html
+    assert 'data-harden-url="/api/harden/LS-20260614-120000-a1b2c3"' in html
     assert "关闭高危端口" in html
     assert "Telnet 明文传输" in html
-    assert 'id="harden-confirm-ownership" name="confirm_ownership"' in html
-    assert "checked" not in html.split('id="harden-confirm-ownership"', 1)[1].split(">", 1)[0]
+    assert 'id="cl-confirm-ownership"' in html
+    assert "checked" not in html.split('id="cl-confirm-ownership"', 1)[1].split(">", 1)[0]
     assert 'name="_csrf_token"' in html
+    # APPLY 在 DRY_RUN 完成前必须不可点
+    assert "disabled" in html.split('id="cl-apply-button"', 1)[1].split(">", 1)[0]
 
 
 def test_static_stylesheet_is_served(client):

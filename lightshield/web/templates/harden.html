@@ -1,146 +1,241 @@
-{% extends "base.html" %}
-
-{% block title %}{{ t('harden.page_title') }} - {{ t('common.brand') }}{% endblock %}
-
-{% block nav_actions %}
-<a class="ghost-button" href="{{ url_for('pages.view_report', scan_id=scan_id) }}">{{ t('harden.back_report') }}</a>
+{% extends "base_app.html" %}
+{% block active_nav %}harden{% endblock %}
+{% block title %}{{ t('app.harden.title') }} - {{ t('common.brand') }}{% endblock %}
+{% block page_title %}{{ t('app.harden.title') }}{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ subtitle }}</p>{% endblock %}
+{% block topbar_actions %}
+  {% if scan_id %}
+  <a class="btn btn--ghost" href="{{ url_for('pages.findings_page', scan_id=scan_id) }}">{{ t('app.nav.findings') }}</a>
+  {% endif %}
 {% endblock %}
 
 {% block content %}
-<section class="harden-page" aria-labelledby="harden-title">
-  <div class="workspace-head">
-    <div>
-      <p class="eyebrow">Hardening Workspace</p>
-      <h1 id="harden-title">{{ t('harden.title') }}</h1>
-    </div>
-    <div class="harden-summary">
-      <span>{{ t('harden.summary_scan') }}</span>
-      <code>{{ scan_id }}</code>
-      <span>{{ t('common.target') }}</span>
-      <strong>{{ target|default(scan_data.target|default(t('common.unknown'))) }}</strong>
+{% if not scan_id %}
+<div class="empty-state empty-state--page">
+  <span class="empty-state__icon" aria-hidden="true">◇</span>
+  <p class="empty-state-text">{{ t('app.harden.no_scan') }}</p>
+  <a class="btn btn--primary" href="{{ url_for('pages.scan_page') }}">{{ t('app.overview.new_scan') }}</a>
+</div>
+{% else %}
+
+<ol class="stepper" id="harden-stepper">
+  <li data-step="1">
+    <span class="stepper-index">1</span>
+    <span>{{ t('app.harden.step_suggest') }}</span>
+  </li>
+  <li data-step="2">
+    <span class="stepper-index">2</span>
+    <span>{{ t('app.harden.step_script') }}</span>
+  </li>
+  <li data-step="3">
+    <span class="stepper-index">3</span>
+    <span>{{ t('app.harden.step_verify') }}</span>
+  </li>
+</ol>
+
+{# ── 步骤 1：建议 ─────────────────────────────────────── #}
+<section class="card card--flush harden-step" data-step-panel="1">
+  <div class="card-head">
+    <h2 class="card-title">{{ t('app.harden.rec_title') }}</h2>
+    <span class="card-head-note">{{ t('harden.rec_note') }}</span>
+  </div>
+
+  {% if recommendations %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">{{ t('app.harden.col_problem') }}</th>
+        <th scope="col">{{ t('app.harden.col_action') }}</th>
+        <th scope="col">{{ t('app.harden.col_risk') }}</th>
+        <th scope="col">{{ t('app.harden.col_rollback') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in recommendations %}
+      <tr>
+        <td>
+          <span class="harden-problem">{{ item.reason|default("-") }}</span>
+          <span class="harden-problem-target mono-cell">{{ item.target|default("-") }}</span>
+        </td>
+        <td class="mono-cell">{{ item.action|default("-") }}</td>
+        <td><span class="sev-badge sev-badge--{{ item.severity|default('info') }}">{{ item.severity|default("info") }}</span></td>
+        <td class="harden-rollback-cell"><span class="status-pill is-running">{{ t('app.harden.rollback_pending') }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-state__icon" aria-hidden="true">✓</span>
+    <p class="empty-state-text">{{ t('harden.none_body') }}</p>
+  </div>
+  {% endif %}
+</section>
+
+{# ── 步骤 2：脚本 ─────────────────────────────────────── #}
+{# 三段同时可见：步骤条是**进度指示**，不是互斥的分页遮罩。
+   否则第 2 步里的「生成加固脚本」按钮被藏起来 → 用户永远走不到第 3 步。 #}
+<section class="card harden-step" data-step-panel="2"
+         data-harden-url="{{ url_for('api.api_generate_harden', scan_id=scan_id) }}">
+  <div class="card-head">
+    <h2 class="card-title">{{ t('app.harden.script_title') }}</h2>
+    <div class="os-switch" role="group" aria-label="{{ t('harden.os_label') }}">
+      <button class="btn btn--ghost is-active" type="button" data-os="linux">Linux (.sh)</button>
+      <button class="btn btn--ghost" type="button" data-os="windows">Windows (.ps1)</button>
     </div>
   </div>
 
-  {% if error %}
-  <div class="form-error" role="alert">{{ error }}</div>
-  {% endif %}
+  <div class="banner banner--info" role="note">
+    <strong class="banner-title">{{ t('harden.warn_manual') }}</strong>
+  </div>
 
-  <div class="harden-grid">
-    <section class="recommendation-panel" aria-labelledby="recommendation-title">
-      <div class="section-heading">
-        <p class="panel-kicker">Recommended Actions</p>
-        <h2 id="recommendation-title">{{ t('harden.rec_title') }}</h2>
-        <p class="head-note">{{ t('harden.rec_note') }}</p>
-      </div>
+  <div class="field">
+    <label class="field-check" for="confirm-ownership">
+      <input id="confirm-ownership" type="checkbox">
+      <span>{{ t('harden.confirm_own') }}</span>
+    </label>
+  </div>
 
-      {% if recommendations %}
-      <div class="table-wrap">
-        <table class="history-table recommendation-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>{{ t('harden.th_severity') }}</th>
-              <th>{{ t('harden.th_action') }}</th>
-              <th>{{ t('common.target') }}</th>
-              <th>{{ t('harden.th_reason') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for item in recommendations %}
-            {% set severity = item.severity|default("info") %}
-            <tr>
-              <td>{{ loop.index }}</td>
-              <td><span class="status-badge risk-{{ severity }}">{{ severity }}</span></td>
-              <td>{{ item.action|default("-") }}</td>
-              <td><code>{{ item.target|default("-") }}</code></td>
-              <td>{{ item.reason|default("-") }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% else %}
-      <div class="empty-state">
-        <strong>{{ t('harden.none') }}</strong>
-        <p>{{ t('harden.none_body') }}</p>
-      </div>
-      {% endif %}
-    </section>
+  <p class="form-error" id="harden-error" role="alert" hidden></p>
+  <button class="btn btn--primary" id="generate-harden-button" type="button"
+          {% if not recommendations %}disabled{% endif %}>{{ t('harden.gen_btn') }}</button>
 
-    <aside class="generate-panel" aria-labelledby="generate-title">
-      <div class="section-heading">
-        <p class="panel-kicker">Script Gate</p>
-        <h2 id="generate-title">{{ t('harden.gen_title') }}</h2>
-      </div>
+  <div class="harden-script-area" id="harden-script-area" hidden>
+    <h3 class="detail-subtitle">{{ t('app.harden.script_preview') }}</h3>
+    <pre class="code-block" id="harden-script-preview">—</pre>
 
-      <form id="harden-form" class="scan-form" data-api-url="{{ url_for('api.api_generate_harden', scan_id=scan_id) }}">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <h3 class="detail-subtitle">{{ t('app.harden.diff_title') }}</h3>
+    <p class="field-hint">{{ t('app.harden.diff_hint') }}</p>
+    <pre class="diff-block" id="harden-diff-preview">—</pre>
 
-        <label for="os-platform">{{ t('harden.os_label') }}</label>
-        <select id="os-platform" name="os_platform">
-          <option value="linux">Linux</option>
-          <option value="windows">Windows</option>
-        </select>
-
-        <label class="check-row" for="harden-confirm-ownership">
-          <input id="harden-confirm-ownership" name="confirm_ownership" type="checkbox">
-          <span>{{ t('harden.confirm_own') }}</span>
-        </label>
-
-        <div class="warning-note">
-          {{ t('harden.warn_manual') }}
-        </div>
-
-        <p id="harden-error" class="form-error" role="alert" hidden></p>
-        <button id="generate-harden-button" class="primary-button" type="submit" {% if not recommendations %}disabled{% endif %}>
-          {{ t('harden.gen_btn') }}
-        </button>
-      </form>
-
-      <div id="harden-result" class="result-panel" hidden aria-live="polite">
-        <strong id="harden-result-title">{{ t('harden.result_gen') }}</strong>
-        <p id="harden-result-message"></p>
-        <dl>
-          <dt>{{ t('harden.script_label') }}</dt>
-          <dd class="script-output-row">
-            <code id="harden-script-path">-</code>
-            <a id="harden-script-download" class="ghost-button script-download" href="#" download hidden>{{ t('harden.download_script') }}</a>
-          </dd>
-          <dt>{{ t('harden.rollback_label') }}</dt>
-          <dd class="script-output-row">
-            <code id="rollback-script-path">-</code>
-            <a id="rollback-script-download" class="ghost-button script-download" href="#" download hidden>{{ t('harden.download_rollback') }}</a>
-          </dd>
-        </dl>
-      </div>
-    </aside>
+    <div class="harden-downloads">
+      <a class="btn btn--ghost" id="cl-download-script" href="#" hidden>{{ t('harden.download_script') }}</a>
+      <a class="btn btn--ghost" id="cl-download-rollback" href="#" hidden>{{ t('harden.download_rollback') }}</a>
+    </div>
   </div>
 </section>
+
+{# ── 步骤 3：验证 ─────────────────────────────────────── #}
+<section class="card harden-step closed-loop-page" data-step-panel="3"
+         data-verify-url="{{ url_for('api.api_harden_closed_loop', scan_id=scan_id) }}">
+  <div class="card-head">
+    <h2 class="card-title">{{ t('app.harden.verify_title') }}</h2>
+    <span class="status-pill is-running" id="cl-badge">{{ t('app.harden.verify_pending') }}</span>
+  </div>
+
+  <div class="banner banner--warn" role="note">
+    <strong class="banner-title">{{ t('closed_loop.warn_apply') }}</strong>
+  </div>
+
+  <form class="harden-verify-form" id="cl-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="harden-verify-actions cl-mode-tabs">
+      <button class="btn btn--ghost" id="cl-dry-run-button" type="button">{{ t('app.harden.dry_run') }}</button>
+      {# APPLY 默认 disabled：未完成 DRY_RUN 前不可点，原因见下方 field-hint #}
+      <button class="btn btn--danger" id="cl-apply-button" type="button" disabled>{{ t('app.harden.apply') }}</button>
+    </div>
+    <p class="field-hint is-warn" id="cl-apply-hint">{{ t('app.harden.apply_locked_hint') }}</p>
+
+    <div class="field">
+      <label class="field-label" for="cl-confirm-host">{{ t('app.harden.confirm_host_label') }}</label>
+      <input class="input" id="cl-confirm-host" type="text" autocomplete="off"
+             placeholder="{{ target }}" aria-describedby="cl-confirm-host-hint">
+      <p class="field-hint" id="cl-confirm-host-hint">{{ t('app.harden.confirm_host_hint') }}</p>
+    </div>
+
+    <label class="field-check" for="cl-confirm-ownership">
+      <input id="cl-confirm-ownership" type="checkbox">
+      <span>{{ t('closed_loop.confirm_ownership') }}</span>
+    </label>
+    <label class="field-check" for="cl-confirm-execute">
+      <input id="cl-confirm-execute" type="checkbox">
+      <span>{{ t('closed_loop.confirm_execute') }}</span>
+    </label>
+  </form>
+
+  <div id="cl-results" hidden aria-live="polite">
+    <h3 class="detail-subtitle">{{ t('app.harden.compare_title') }}</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ t('closed_loop.col_type') }}</th>
+          <th scope="col">{{ t('closed_loop.col_port') }}</th>
+          <th scope="col">{{ t('closed_loop.col_severity') }}</th>
+          <th scope="col">{{ t('closed_loop.col_status') }}</th>
+        </tr>
+      </thead>
+      <tbody id="cl-tbody"></tbody>
+    </table>
+    <p class="field-hint" id="cl-empty-dry" hidden>{{ t('closed_loop.empty_dryrun') }}</p>
+  </div>
+</section>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script>
   const scanId = {{ scan_id|tojson }};
-  const hardenForm = document.getElementById("harden-form");
-  const osPlatform = document.getElementById("os-platform");
-  const hardenConfirm = document.getElementById("harden-confirm-ownership");
-  const hardenError = document.getElementById("harden-error");
-  const generateButton = document.getElementById("generate-harden-button");
-  const resultPanel = document.getElementById("harden-result");
-  const resultTitle = document.getElementById("harden-result-title");
-  const resultMessage = document.getElementById("harden-result-message");
-  const hardenScriptPath = document.getElementById("harden-script-path");
-  const rollbackScriptPath = document.getElementById("rollback-script-path");
-  const hardenScriptDownload = document.getElementById("harden-script-download");
-  const rollbackScriptDownload = document.getElementById("rollback-script-download");
+  const TARGET = {{ target|tojson }};
 
-  function setHardenError(message) {
-    hardenError.textContent = message;
-    hardenError.hidden = !message;
+  const errorBox = document.getElementById("harden-error");
+  const genButton = document.getElementById("generate-harden-button");
+  const scriptArea = document.getElementById("harden-script-area");
+  const scriptPreview = document.getElementById("harden-script-preview");
+  const diffPreview = document.getElementById("harden-diff-preview");
+  const downloadScript = document.getElementById("cl-download-script");
+  const downloadRollback = document.getElementById("cl-download-rollback");
+  const ownCheckbox = document.getElementById("confirm-ownership");
+  const osButtons = [...document.querySelectorAll("[data-os]")];
+
+  const dryRunButton = document.getElementById("cl-dry-run-button");
+  const applyButton = document.getElementById("cl-apply-button");
+  const applyHint = document.getElementById("cl-apply-hint");
+  const confirmHost = document.getElementById("cl-confirm-host");
+  const confirmOwn = document.getElementById("cl-confirm-ownership");
+  const confirmExec = document.getElementById("cl-confirm-execute");
+  const clBadge = document.getElementById("cl-badge");
+  const clResults = document.getElementById("cl-results");
+  const clTbody = document.getElementById("cl-tbody");
+  const clEmptyDry = document.getElementById("cl-empty-dry");
+
+  let currentOs = "linux";
+  let dryRunDone = false;
+  let scriptText = "";
+  let rollbackText = "";
+
+  function setError(message) {
+    if (!errorBox) return;
+    errorBox.textContent = message;
+    errorBox.hidden = !message;
   }
 
-  function basenameFromPath(path) {
-    return String(path || "").replaceAll("\\", "/").split("/").pop() || "";
+  function setStep(step) {
+    // 步骤条只是**进度指示**：三段内容始终可见，不做互斥切换。
+    // 类名/状态样式归 components.css（.stepper > li.is-active），此处只切状态类。
+    document.querySelectorAll(".stepper > li").forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.step === String(step));
+      el.classList.toggle("is-done", Number(el.dataset.step) < Number(step));
+    });
+  }
+
+  // APPLY 三重闸门：先完成 DRY_RUN + 手输主机名一致 + 双确认
+  // §10.7：与完整 target 字符串比较（trim + 大小写不敏感，其余严格相等）
+  function hostMatchesTarget() {
+    if (!confirmHost) return false;
+    return confirmHost.value.trim().toLowerCase() === String(TARGET).trim().toLowerCase();
+  }
+
+  function updateApplyState() {
+    const hostOk = hostMatchesTarget();
+    const checksOk = Boolean(confirmOwn) && confirmOwn.checked && Boolean(confirmExec) && confirmExec.checked;
+    const unlocked = dryRunDone && hostOk && checksOk;
+    if (applyButton) applyButton.disabled = !unlocked;
+    if (applyHint) {
+      applyHint.textContent = unlocked
+        ? window.t("app.harden.apply_ready_hint")
+        : window.t("app.harden.apply_locked_hint");
+      applyHint.classList.toggle("is-warn", !unlocked);
+    }
   }
 
   function scriptDownloadUrl(filename) {
@@ -148,80 +243,191 @@
     return `/api/script/${encodeURIComponent(scanId)}/${encodeURIComponent(filename)}?${params.toString()}`;
   }
 
-  function setDownloadLink(anchor, filename) {
-    if (!anchor || !filename) {
-      if (anchor) anchor.hidden = true;
-      return;
-    }
-    anchor.href = scriptDownloadUrl(filename);
-    anchor.hidden = false;
+  async function fetchScriptText(filename) {
+    if (!filename) return "";
+    const response = await fetch(scriptDownloadUrl(filename), { credentials: "same-origin" });
+    if (!response.ok) return "";
+    return response.text();
   }
 
-  function rememberGeneratedScripts(scriptFilename, rollbackFilename) {
-    if (!scriptFilename && !rollbackFilename) return;
-    try {
-      localStorage.setItem(
-        `ls-harden-scripts:${scanId}`,
-        JSON.stringify({
-          scanId,
-          scriptFilename,
-          rollbackFilename,
-          savedAt: new Date().toISOString(),
-        })
-      );
-    } catch (_) {
-      // Download links still work on the current page when storage is blocked.
-    }
+  function renderDiff() {
+    const plus = scriptText.split("\n").filter(Boolean).map((line) => "+ " + line);
+    const minus = rollbackText.split("\n").filter(Boolean).map((line) => "- " + line);
+    diffPreview.textContent = plus.concat(minus).join("\n") || "—";
   }
 
-  hardenForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    setHardenError("");
-    resultPanel.hidden = true;
-    setDownloadLink(hardenScriptDownload, "");
-    setDownloadLink(rollbackScriptDownload, "");
+  osButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      currentOs = button.dataset.os;
+      osButtons.forEach((b) => b.classList.toggle("is-active", b === button));
+    });
+  });
 
-    if (!hardenConfirm.checked) {
-      setHardenError(window.t("harden.err_r4"));
+  genButton?.addEventListener("click", async () => {
+    setError("");
+    if (!ownCheckbox || !ownCheckbox.checked) {
+      setError(window.t("harden.err_r4"));
       return;
     }
-
-    generateButton.disabled = true;
-    generateButton.textContent = window.t("harden.generating");
-
+    genButton.disabled = true;
     try {
-      const response = await fetch(hardenForm.dataset.apiUrl, {
+      const response = await fetch(document.querySelector("[data-harden-url]").dataset.hardenUrl, {
         method: "POST",
         credentials: "same-origin",
         headers: window.LightShield.csrfHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({
-          os_platform: osPlatform.value,
-          confirm_ownership: true,
-        }),
+        body: JSON.stringify({ os_platform: currentOs, confirm_ownership: true }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.message || window.t("harden.err_generate"));
+      if (!response.ok) throw new Error(data.message || window.t("harden.err_generate"));
+      if (!data.generated) {
+        setError(data.message || window.t("harden.result_nogen"));
+        return;
       }
+      scriptArea.hidden = false;
+      downloadScript.hidden = false;
+      downloadRollback.hidden = false;
+      downloadScript.href = scriptDownloadUrl(data.script_filename);
+      downloadRollback.href = scriptDownloadUrl(data.rollback_filename);
 
-      resultPanel.hidden = false;
-      resultTitle.textContent = data.generated ? window.t("harden.result_gen") : window.t("harden.result_nogen");
-      resultMessage.textContent = data.message || "";
-      hardenScriptPath.textContent = data.script_path || "-";
-      rollbackScriptPath.textContent = data.rollback_path || "-";
-      const scriptFilename = data.script_filename || basenameFromPath(data.script_path);
-      const rollbackFilename = data.rollback_filename || basenameFromPath(data.rollback_path);
-      if (data.generated) {
-        setDownloadLink(hardenScriptDownload, scriptFilename);
-        setDownloadLink(rollbackScriptDownload, rollbackFilename);
-        rememberGeneratedScripts(scriptFilename, rollbackFilename);
-      }
+      scriptText = await fetchScriptText(data.script_filename);
+      rollbackText = await fetchScriptText(data.rollback_filename);
+      scriptPreview.textContent = scriptText || "—";
+      renderDiff();
+
+      // 回滚可用性：回滚脚本也生成成功才算可用
+      const available = Boolean(data.rollback_filename);
+      document.querySelectorAll(".harden-rollback-cell").forEach((cell) => {
+        const pill = cell.querySelector(".status-pill");
+        if (!pill) return;
+        pill.textContent = available ? window.t("app.harden.rollback_available") : window.t("app.harden.rollback_pending");
+        pill.className = "status-pill " + (available ? "is-ok" : "is-running");
+      });
+
+      setStep(2);
     } catch (error) {
-      setHardenError(error.message);
+      setError(error.message);
     } finally {
-      generateButton.disabled = false;
-      generateButton.textContent = window.t("harden.gen_btn");
+      genButton.disabled = false;
     }
   });
+
+  const OVERALL_LABELS = {
+    verified: "{{ t('closed_loop.overall_verified') }}",
+    partial: "{{ t('closed_loop.overall_partial') }}",
+    failed: "{{ t('closed_loop.overall_failed') }}",
+    generated_only: "{{ t('closed_loop.overall_generated_only') }}",
+  };
+  const OVERALL_CLASS = {
+    verified: "is-ok",
+    partial: "is-warn",
+    failed: "is-bad",
+    generated_only: "is-running",
+  };
+  const STATUS_LABELS = {
+    resolved: "{{ t('closed_loop.status_resolved') }}",
+    remaining: "{{ t('closed_loop.status_remaining') }}",
+    regressed: "{{ t('closed_loop.status_regressed') }}",
+  };
+  const STATUS_CLASS = {
+    resolved: "is-ok",
+    remaining: "is-bad",
+    regressed: "is-warn",
+  };
+
+  function renderCompare(verification, beforeFindings) {
+    if (!verification) return [];
+    const rows = [];
+    const push = (item, status) => {
+      const bf = beforeFindings.find(
+        (f) => f.vuln_type === item.vuln_type && (f.port || null) === (item.port || null)
+      );
+      rows.push({
+        vuln_type: item.vuln_type,
+        port: item.port ?? "-",
+        severity: (bf && bf.severity) || item.severity || "info",
+        status: status,
+      });
+    };
+    (verification.resolved || []).forEach((item) => push(item, "resolved"));
+    (verification.remaining || []).forEach((item) => push(item, "remaining"));
+    (verification.regressed || []).forEach((item) => push(item, "regressed"));
+    return rows;
+  }
+
+  async function runClosedLoop(mode) {
+    const body = { mode: mode, os_platform: currentOs };
+    if (mode === "apply") {
+      body.confirm_ownership = true;
+      body.confirm_execute = true;
+    }
+    try {
+      const response = await fetch(document.querySelector("[data-verify-url]").dataset.verifyUrl, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: window.LightShield.csrfHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(body),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Request failed");
+
+      clResults.hidden = false;
+      const overall = data.overall || "generated_only";
+      clBadge.textContent = OVERALL_LABELS[overall] || overall;
+      clBadge.className = "status-pill " + (OVERALL_CLASS[overall] || "is-running");
+
+      const beforeFindings = (data.before_scan && data.before_scan.findings) || [];
+      const rows = renderCompare(data.verification, beforeFindings);
+      clTbody.innerHTML = "";
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        const type = document.createElement("td");
+        type.className = "mono-cell";
+        type.textContent = row.vuln_type;
+        const port = document.createElement("td");
+        port.className = "mono-cell";
+        port.textContent = String(row.port);
+        const sev = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "sev-badge sev-badge--" + row.severity;
+        badge.textContent = row.severity;
+        sev.appendChild(badge);
+        const st = document.createElement("td");
+        const pill = document.createElement("span");
+        pill.className = "status-pill " + (STATUS_CLASS[row.status] || "is-running");
+        pill.textContent = STATUS_LABELS[row.status] || row.status;
+        st.appendChild(pill);
+        tr.appendChild(type);
+        tr.appendChild(port);
+        tr.appendChild(sev);
+        tr.appendChild(st);
+        clTbody.appendChild(tr);
+      });
+      clEmptyDry.hidden = rows.length > 0;
+
+      if (mode === "dry_run" && overall !== "failed") {
+        dryRunDone = true;
+      }
+      setStep(3);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      updateApplyState();
+    }
+  }
+
+  dryRunButton?.addEventListener("click", () => runClosedLoop("dry_run"));
+  applyButton?.addEventListener("click", () => {
+    // 二次确认：手输的目标主机名必须与目标一致
+    if (!hostMatchesTarget()) {
+      setError(window.t("app.harden.apply_host_mismatch"));
+      return;
+    }
+    runClosedLoop("apply");
+  });
+
+  confirmHost?.addEventListener("input", updateApplyState);
+  confirmOwn?.addEventListener("change", updateApplyState);
+  confirmExec?.addEventListener("change", updateApplyState);
+  updateApplyState();
 </script>
 {% endblock %}

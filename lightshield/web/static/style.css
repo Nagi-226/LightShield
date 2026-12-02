@@ -1,120 +1,104 @@
 :root,
 [data-theme="light"] {
-  --bg: #f4f8fb;
-  --bg-soft: #e9f1f7;
-  --panel: #ffffff;
-  --panel-strong: #edf5f9;
-  --line: rgba(19, 45, 64, 0.14);
-  --line-strong: rgba(19, 45, 64, 0.26);
-  --text: #142230;
-  --muted: #617386;
-  --accent: #ff4966;
-  --accent-2: #43d9ad;
-  --warning: #f39c12;
-  --blue: #3498db;
-  --danger: #e74c3c;
-  --shadow: 0 24px 70px rgba(30, 55, 78, 0.14);
+  --bg: var(--bg-canvas);
+  --bg-soft: var(--bg-surface-2);
+  --panel: var(--bg-surface);
+  --panel-strong: var(--bg-surface-2);
+  --line: var(--border-subtle);
+  --line-strong: var(--border-strong);
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+  --accent: var(--sev-critical);
+  --accent-2: var(--brand);
+  --warning: var(--warn);
+  --blue: var(--sev-low);
+  --shadow: var(--shadow-2);
   --body-background:
-    radial-gradient(circle at 10% 10%, rgba(67, 217, 173, 0.2), transparent 27rem),
-    radial-gradient(circle at 88% 4%, rgba(255, 73, 102, 0.16), transparent 24rem),
-    linear-gradient(135deg, #f6fbff 0%, #edf5f9 52%, #fef7f4 100%);
-  --topbar-bg: rgba(250, 253, 255, 0.84);
-  --panel-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(244, 250, 252, 0.92));
-  --field-bg: rgba(19, 45, 64, 0.055);
-  --field-bg-focus: rgba(67, 217, 173, 0.1);
-  --subtle-bg: rgba(19, 45, 64, 0.045);
-  --ghost-bg: rgba(19, 45, 64, 0.05);
-  --ghost-text: #183047;
-  --primary-text: #ffffff;
-  --cta-text: #07110f;
-  --badge-text: #07110f;
-  --brand-mark-text: #07110f;
-  --brand-mark-bg: linear-gradient(135deg, var(--accent-2), #e9fff7);
-  --code-text: #0f8f73;
-  --row-alt: rgba(19, 45, 64, 0.035);
-  --row-hover: rgba(67, 217, 173, 0.09);
-  --table-head-bg: rgba(19, 45, 64, 0.045);
-  --pre-bg: rgba(19, 45, 64, 0.08);
-  --progress-track: rgba(19, 45, 64, 0.1);
-  --error-text: #7a1d16;
-  --error-bg: rgba(231, 76, 60, 0.12);
-  --error-border: rgba(231, 76, 60, 0.34);
-  --warning-text: #6e4700;
-  --warning-bg: rgba(243, 156, 18, 0.14);
-  --warning-border: rgba(243, 156, 18, 0.36);
-  --spinner-track: rgba(19, 45, 64, 0.16);
-  --risk-critical-text: #5c2470;
-  --risk-high-text: #8a2118;
-  --risk-medium-text: #6e4700;
-  --risk-low-text: #635100;
-  --risk-info-text: #38464f;
-  /* report severity bar */
-  --sev-critical: #8e44ad;
-  --sev-high: #e74c3c;
-  --sev-medium: #f39c12;
-  --sev-low: #27ae60;
-  --sev-info: #95a5a6;
-  --sev-bar-bg: rgba(19, 45, 64, 0.07);
-  --font-mono: "Cascadia Code", "JetBrains Mono", "SF Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Source Code Pro", monospace;
+    radial-gradient(circle at 10% 10%, var(--brand-dim), transparent 27rem),
+    radial-gradient(circle at 88% 4%, color-mix(in srgb, var(--sev-critical) 16%, transparent), transparent 24rem),
+    linear-gradient(135deg, var(--bg-canvas) 0%, var(--bg-surface-2) 52%, var(--bg-surface) 100%);
+  --topbar-bg: var(--bg-surface);
+  --panel-gradient: linear-gradient(180deg, var(--bg-surface), var(--bg-surface-2));
+  --field-bg: var(--bg-surface-2);
+  --field-bg-focus: var(--brand-dim);
+  --subtle-bg: var(--bg-surface-2);
+  --ghost-bg: var(--bg-surface-2);
+  --ghost-text: var(--text-primary);
+  --primary-text: var(--text-inverse);
+  --cta-text: var(--text-inverse);
+  --badge-text: var(--text-inverse);
+  --brand-mark-text: var(--text-inverse);
+  --brand-mark-bg: linear-gradient(135deg, var(--brand), var(--brand-hover));
+  --code-text: var(--brand-hover);
+  --row-alt: var(--bg-surface-2);
+  --row-hover: var(--brand-dim);
+  --table-head-bg: var(--bg-surface-2);
+  --pre-bg: var(--bg-surface-2);
+  --progress-track: var(--border-subtle);
+  --error-text: var(--text-primary);
+  --error-bg: color-mix(in srgb, var(--danger) 12%, transparent);
+  --error-border: var(--danger);
+  --warning-text: var(--text-primary);
+  --warning-bg: color-mix(in srgb, var(--warn) 14%, transparent);
+  --warning-border: var(--warn);
+  --spinner-track: var(--border-strong);
+  --risk-critical-text: var(--text-primary);
+  --risk-high-text: var(--text-primary);
+  --risk-medium-text: var(--text-primary);
+  --risk-low-text: var(--text-primary);
+  --risk-info-text: var(--text-primary);
+  --sev-bar-bg: var(--border-subtle);
 }
 
 [data-theme="dark"] {
-  --bg: #081018;
-  --bg-soft: #0d1722;
-  --panel: #101d29;
-  --panel-strong: #162534;
-  --line: rgba(184, 205, 226, 0.16);
-  --line-strong: rgba(184, 205, 226, 0.28);
-  --text: #edf5ff;
-  --muted: #91a6b8;
-  --accent: #ff4966;
-  --accent-2: #43d9ad;
-  --warning: #f39c12;
-  --blue: #3498db;
-  --danger: #e74c3c;
-  --shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+  --bg: var(--bg-canvas);
+  --bg-soft: var(--bg-surface-2);
+  --panel: var(--bg-surface);
+  --panel-strong: var(--bg-surface-2);
+  --line: var(--border-subtle);
+  --line-strong: var(--border-strong);
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+  --accent: var(--sev-critical);
+  --accent-2: var(--brand);
+  --warning: var(--warn);
+  --blue: var(--sev-low);
+  --shadow: var(--shadow-2);
   --body-background:
-    radial-gradient(circle at 15% 12%, rgba(255, 73, 102, 0.18), transparent 28rem),
-    radial-gradient(circle at 84% 4%, rgba(67, 217, 173, 0.11), transparent 24rem),
-    linear-gradient(135deg, #061019 0%, #0b141e 46%, #111522 100%);
-  --topbar-bg: rgba(8, 16, 24, 0.82);
-  --panel-gradient: linear-gradient(180deg, rgba(16, 29, 41, 0.94), rgba(11, 21, 31, 0.9));
-  --field-bg: rgba(255, 255, 255, 0.055);
-  --field-bg-focus: rgba(255, 255, 255, 0.08);
-  --subtle-bg: rgba(255, 255, 255, 0.035);
-  --ghost-bg: rgba(255, 255, 255, 0.04);
-  --ghost-text: #dbe8f4;
-  --primary-text: #ffffff;
-  --cta-text: #07110f;
-  --badge-text: #081018;
-  --brand-mark-text: #081018;
-  --brand-mark-bg: linear-gradient(135deg, var(--accent-2), #e9fff7);
-  --code-text: #d8fff2;
-  --row-alt: rgba(255, 255, 255, 0.028);
-  --row-hover: rgba(67, 217, 173, 0.07);
-  --table-head-bg: rgba(255, 255, 255, 0.04);
-  --pre-bg: rgba(0, 0, 0, 0.24);
-  --progress-track: rgba(255, 255, 255, 0.1);
-  --error-text: #ffe8e8;
-  --error-bg: rgba(231, 76, 60, 0.14);
-  --error-border: rgba(231, 76, 60, 0.42);
-  --warning-text: #fff0d3;
-  --warning-bg: rgba(243, 156, 18, 0.13);
-  --warning-border: rgba(243, 156, 18, 0.34);
-  --spinner-track: rgba(255, 255, 255, 0.18);
-  --risk-critical-text: #ffd7ff;
-  --risk-high-text: #ffe2df;
-  --risk-medium-text: #fff0d3;
-  --risk-low-text: #fff8c9;
-  --risk-info-text: #e3e8ec;
-  /* report severity bar — dark */
-  --sev-critical: #b97fd9;
-  --sev-high: #f07070;
-  --sev-medium: #f5b041;
-  --sev-low: #58d68d;
-  --sev-info: #b0babb;
-  --sev-bar-bg: rgba(255, 255, 255, 0.06);
-  --font-mono: "Cascadia Code", "JetBrains Mono", "SF Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Source Code Pro", monospace;
+    radial-gradient(circle at 15% 12%, color-mix(in srgb, var(--sev-critical) 18%, transparent), transparent 28rem),
+    radial-gradient(circle at 84% 4%, var(--brand-dim), transparent 24rem),
+    linear-gradient(135deg, var(--bg-canvas) 0%, var(--bg-surface) 46%, var(--bg-surface-2) 100%);
+  --topbar-bg: var(--bg-canvas);
+  --panel-gradient: linear-gradient(180deg, var(--bg-surface), var(--bg-surface-2));
+  --field-bg: var(--bg-surface-2);
+  --field-bg-focus: var(--brand-dim);
+  --subtle-bg: var(--bg-surface-2);
+  --ghost-bg: var(--bg-surface-2);
+  --ghost-text: var(--text-primary);
+  --primary-text: var(--text-inverse);
+  --cta-text: var(--text-inverse);
+  --badge-text: var(--text-inverse);
+  --brand-mark-text: var(--text-inverse);
+  --brand-mark-bg: linear-gradient(135deg, var(--brand), var(--brand-hover));
+  --code-text: var(--brand-hover);
+  --row-alt: var(--bg-surface-2);
+  --row-hover: var(--brand-dim);
+  --table-head-bg: var(--bg-surface-2);
+  --pre-bg: var(--bg-overlay);
+  --progress-track: var(--border-subtle);
+  --error-text: var(--text-primary);
+  --error-bg: color-mix(in srgb, var(--danger) 14%, transparent);
+  --error-border: var(--danger);
+  --warning-text: var(--text-primary);
+  --warning-bg: color-mix(in srgb, var(--warn) 13%, transparent);
+  --warning-border: var(--warn);
+  --spinner-track: var(--border-strong);
+  --risk-critical-text: var(--text-primary);
+  --risk-high-text: var(--text-primary);
+  --risk-medium-text: var(--text-primary);
+  --risk-low-text: var(--text-primary);
+  --risk-info-text: var(--text-primary);
+  --sev-bar-bg: var(--border-subtle);
 }
 
 * {
@@ -129,7 +113,7 @@ body {
   min-height: 100vh;
   margin: 0;
   color: var(--text);
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-family: var(--font-sans);
   background: var(--body-background);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -182,7 +166,7 @@ select {
   letter-spacing: -0.08em;
   background: var(--brand-mark-bg);
   border-radius: 0.85rem;
-  box-shadow: 0 12px 32px rgba(67, 217, 173, 0.22);
+  box-shadow: 0 12px 32px var(--brand-dim);
 }
 
 .brand strong,
@@ -305,7 +289,7 @@ p {
 
 .signal-line span {
   height: 0.38rem;
-  background: linear-gradient(90deg, var(--accent), rgba(255, 73, 102, 0.12));
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--sev-critical) 12%, transparent));
   border-radius: 999px;
   animation: signalIn 760ms ease both;
 }
@@ -367,9 +351,9 @@ select {
 
 input:focus,
 select:focus {
-  border-color: rgba(67, 217, 173, 0.72);
+  border-color: var(--brand);
   background: var(--field-bg-focus);
-  box-shadow: 0 0 0 4px rgba(67, 217, 173, 0.12);
+  box-shadow: 0 0 0 4px var(--brand-dim);
 }
 
 select option {
@@ -394,7 +378,7 @@ select option {
 .primary-button {
   color: var(--primary-text);
   font-weight: 800;
-  background: linear-gradient(135deg, var(--accent), #ff7a4e);
+  background: linear-gradient(135deg, var(--accent), var(--sev-high));
   border: 0;
 }
 
@@ -505,7 +489,7 @@ select option {
 
 .status-console[data-state="running"] .status-dot {
   background: var(--blue);
-  box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.48);
+  box-shadow: 0 0 0 0 var(--brand-dim);
   animation: pulse 1.4s infinite;
 }
 
@@ -539,7 +523,7 @@ select option {
 .status-console[data-state="running"] .status-progress span {
   background:
     linear-gradient(90deg, var(--blue), var(--accent-2)),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.18) 0 0.45rem, transparent 0.45rem 0.9rem);
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--text-primary) 18%, transparent) 0 0.45rem, transparent 0.45rem 0.9rem);
   animation: progressGlow 1.2s linear infinite;
 }
 
@@ -567,7 +551,7 @@ select option {
   margin-top: 0.8rem;
   color: var(--cta-text);
   font-weight: 900;
-  background: linear-gradient(135deg, var(--accent-2), #d8fff2);
+  background: linear-gradient(135deg, var(--accent-2), var(--brand-hover));
 }
 
 .table-wrap {
@@ -731,21 +715,21 @@ code,
 }
 
 .status-completed {
-  background: #2ecc71;
+  background: var(--ok);
 }
 
 .status-failed {
-  color: #fff;
-  background: #e74c3c;
+  color: var(--text-inverse);
+  background: var(--danger);
 }
 
 .status-partial {
-  background: #f39c12;
+  background: var(--warn);
 }
 
 .status-running {
-  color: #fff;
-  background: #3498db;
+  color: var(--text-inverse);
+  background: var(--sev-low);
 }
 
 .text-link {
@@ -887,27 +871,27 @@ code,
 
 .risk-critical {
   color: var(--risk-critical-text);
-  background: rgba(142, 68, 173, 0.28);
+  background: color-mix(in srgb, var(--sev-critical) 28%, transparent);
 }
 
 .risk-high {
   color: var(--risk-high-text);
-  background: rgba(231, 76, 60, 0.26);
+  background: color-mix(in srgb, var(--sev-high) 26%, transparent);
 }
 
 .risk-medium {
   color: var(--risk-medium-text);
-  background: rgba(243, 156, 18, 0.24);
+  background: color-mix(in srgb, var(--sev-medium) 24%, transparent);
 }
 
 .risk-low {
   color: var(--risk-low-text);
-  background: rgba(241, 196, 15, 0.2);
+  background: color-mix(in srgb, var(--sev-low) 20%, transparent);
 }
 
 .risk-info {
   color: var(--risk-info-text);
-  background: rgba(149, 165, 166, 0.18);
+  background: color-mix(in srgb, var(--sev-info) 18%, transparent);
 }
 
 .risk-critical,
@@ -1063,7 +1047,7 @@ code,
 
 @keyframes pulse {
   to {
-    box-shadow: 0 0 0 0.75rem rgba(52, 152, 219, 0);
+    box-shadow: 0 0 0 0.75rem transparent;
   }
 }
 
@@ -1209,33 +1193,33 @@ code,
 }
 
 .cl-st-resolved {
-  background: rgba(67, 217, 173, 0.18) !important;
-  color: #0a6b52 !important;
+  background: var(--brand-dim) !important;
+  color: var(--text-primary) !important;
 }
 
 .cl-st-remaining {
-  background: rgba(243, 156, 18, 0.18) !important;
-  color: #6e4700 !important;
+  background: color-mix(in srgb, var(--warn) 18%, transparent) !important;
+  color: var(--text-primary) !important;
 }
 
 .cl-st-regressed {
-  background: rgba(231, 76, 60, 0.18) !important;
-  color: #7a1d16 !important;
+  background: color-mix(in srgb, var(--danger) 18%, transparent) !important;
+  color: var(--text-primary) !important;
 }
 
 [data-theme="dark"] .cl-st-resolved {
-  background: rgba(67, 217, 173, 0.14) !important;
-  color: #5be8c0 !important;
+  background: var(--brand-dim) !important;
+  color: var(--text-primary) !important;
 }
 
 [data-theme="dark"] .cl-st-remaining {
-  background: rgba(243, 156, 18, 0.14) !important;
-  color: #f5c96a !important;
+  background: color-mix(in srgb, var(--warn) 14%, transparent) !important;
+  color: var(--text-primary) !important;
 }
 
 [data-theme="dark"] .cl-st-regressed {
-  background: rgba(231, 76, 60, 0.14) !important;
-  color: #f28b82 !important;
+  background: color-mix(in srgb, var(--danger) 14%, transparent) !important;
+  color: var(--text-primary) !important;
 }
 
 .cl-exec-details {

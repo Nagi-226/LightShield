@@ -259,7 +259,7 @@ class TestEdgeCases:
 
 
 class TestPageRender:
-    """GET /harden/<scan_id>/verify 页面渲染。"""
+    """闭环验证已合并进 GET /harden/<scan_id> 的第三步。"""
 
     def test_verify_page_requires_login(self, client):
         """未登录 → 302 重定向到登录页。"""
@@ -268,7 +268,7 @@ class TestPageRender:
         assert resp.headers["Location"].endswith("/")
 
     def test_verify_page_renders_with_scan_data(self, auth_client):
-        """已登录 + 有效 scan → 渲染闭环页面，含关键 DOM 元素。"""
+        """已登录 + 有效 scan → 渲染加固三段式页面，第三步含闭环关键 DOM。"""
         repo = mock.Mock()
         repo.get.return_value = {
             "scan_id": "LS-test",
@@ -278,12 +278,14 @@ class TestPageRender:
         }
 
         with mock.patch("lightshield.core.get_repository", return_value=repo):
-            resp = auth_client.get("/harden/LS-test/verify")
+            resp = auth_client.get("/harden/LS-test")
 
         assert resp.status_code == 200
         html = resp.get_data(as_text=True)
 
-        # 闭环页面核心元素
+        # 三段式步骤条 + 闭环区域
+        assert "stepper" in html
+        assert 'data-step-panel="3"' in html
         assert "closed-loop-page" in html
         assert "cl-form" in html
         assert 'id="cl-confirm-ownership"' in html
@@ -295,7 +297,7 @@ class TestPageRender:
         assert 'name="_csrf_token"' in html
 
         # i18n 键（通过 t() 渲染的中文文案）
-        assert "加固闭环对比" in html or "closed_loop.title" in html
+        assert "闭环验证" in html
 
         # 导航
         assert "show_nav" not in html or "username" not in html  # 这些不直接出现在 HTML
@@ -306,7 +308,7 @@ class TestPageRender:
         repo.get.return_value = None
 
         with mock.patch("lightshield.core.get_repository", return_value=repo):
-            resp = auth_client.get("/harden/LS-missing/verify")
+            resp = auth_client.get("/harden/LS-missing")
 
         assert resp.status_code == 200
         html = resp.get_data(as_text=True)
@@ -314,7 +316,7 @@ class TestPageRender:
         assert "cl-form" in html
 
     def test_verify_page_contains_apply_gate(self, auth_client):
-        """APPLY 模式双确认闸门区域存在且默认隐藏。"""
+        """APPLY 闸门：按钮存在且**默认 disabled**，原因文案同屏可见。"""
         repo = mock.Mock()
         repo.get.return_value = {
             "scan_id": "LS-test",
@@ -324,11 +326,13 @@ class TestPageRender:
         }
 
         with mock.patch("lightshield.core.get_repository", return_value=repo):
-            resp = auth_client.get("/harden/LS-test/verify")
+            resp = auth_client.get("/harden/LS-test")
 
         html = resp.get_data(as_text=True)
-        assert "apply-gate" in html
-        assert "hidden" in html.split("apply-gate", 1)[1].split(">", 1)[0]
+        assert 'id="cl-apply-button"' in html
+        assert "disabled" in html.split('id="cl-apply-button"', 1)[1].split(">", 1)[0]
+        # 不能点的原因必须同屏可见
+        assert "cl-apply-hint" in html
 
     def test_verify_page_has_script_download_support(self, auth_client):
         """页面包含脚本下载相关元素（复用白名单 /api/script/ 端点）。"""
@@ -341,7 +345,7 @@ class TestPageRender:
         }
 
         with mock.patch("lightshield.core.get_repository", return_value=repo):
-            resp = auth_client.get("/harden/LS-test/verify")
+            resp = auth_client.get("/harden/LS-test")
 
         html = resp.get_data(as_text=True)
         assert "cl-download-script" in html

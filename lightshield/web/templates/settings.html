@@ -1,0 +1,96 @@
+{% extends "base_app.html" %}
+{% block active_nav %}settings{% endblock %}
+{% block title %}{{ t('app.settings.title') }} - {{ t('common.brand') }}{% endblock %}
+{% block page_title %}{{ t('app.settings.title') }}{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ t('app.settings.subtitle') }}</p>{% endblock %}
+
+{% block content %}
+<div class="settings-grid">
+
+  {# ── 合规参数（只读）────────────────────────────────── #}
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.settings.compliance_title') }}</h2>
+      <span class="status-pill is-running">{{ t('app.settings.readonly_badge') }}</span>
+    </div>
+    <p class="field-hint">{{ t('app.settings.compliance_hint') }}</p>
+    <dl class="kv-list">
+      <dt>{{ t('app.settings.kv_concurrency') }}</dt>
+      <dd class="mono-cell">{{ compliance.max_concurrent_scans }}</dd>
+      <dt>{{ t('app.settings.kv_interval') }}</dt>
+      <dd class="mono-cell">{{ compliance.min_scan_interval }}s</dd>
+      <dt>{{ t('app.settings.kv_targets') }}</dt>
+      <dd class="mono-cell">{{ compliance.max_targets_per_session }}</dd>
+      <dt>{{ t('app.settings.kv_timeout') }}</dt>
+      <dd class="mono-cell">{{ compliance.scan_timeout }}s</dd>
+    </dl>
+  </section>
+
+  {# ── 通知 ───────────────────────────────────────────── #}
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.settings.notify_title') }}</h2>
+    </div>
+    <div class="field">
+      <label class="field-label" for="bark-key">{{ t('app.settings.bark_label') }}</label>
+      <input class="input" id="bark-key" type="text" value="{{ notify.bark_key }}"
+             readonly aria-describedby="bark-key-hint">
+      <p class="field-hint" id="bark-key-hint">{{ t('app.settings.bark_hint') }}</p>
+    </div>
+  </section>
+
+  {# ── 外观 ───────────────────────────────────────────── #}
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.settings.appearance_title') }}</h2>
+    </div>
+    <div class="field">
+      <span class="field-label">{{ t('app.settings.theme_label') }}</span>
+      <div class="theme-switch" role="group" aria-label="{{ t('app.settings.theme_label') }}">
+        <button class="btn btn--ghost" type="button" data-set-theme="dark">{{ t('nav.theme_dark') }}</button>
+        <button class="btn btn--ghost" type="button" data-set-theme="light">{{ t('nav.theme_light') }}</button>
+      </div>
+      <p class="field-hint">{{ t('app.settings.theme_hint') }}</p>
+    </div>
+    <div class="field">
+      <span class="field-label">{{ t('app.settings.language_label') }}</span>
+      <div class="lang-switch" aria-label="{{ t('app.settings.language_label') }}">
+        <a href="{{ url_for('pages.set_language', code='zh-CN') }}"
+           {% if current_lang == 'zh-CN' %}aria-current="true"{% endif %}>简体中文</a>
+        <span aria-hidden="true">·</span>
+        <a href="{{ url_for('pages.set_language', code='en-US') }}"
+           {% if current_lang == 'en-US' %}aria-current="true"{% endif %}>English</a>
+      </div>
+    </div>
+  </section>
+
+  {# ── 关于 ───────────────────────────────────────────── #}
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.settings.about_title') }}</h2>
+    </div>
+    <dl class="kv-list">
+      <dt>{{ t('app.settings.kv_version') }}</dt>
+      <dd class="mono-cell">v{{ app_version|default('') }}</dd>
+      <dt>{{ t('app.settings.kv_log_dir') }}</dt>
+      <dd class="mono-cell">{{ about.log_dir }}</dd>
+      <dt>{{ t('app.settings.kv_report_dir') }}</dt>
+      <dd class="mono-cell">{{ about.report_output_dir }}</dd>
+      <dt>{{ t('app.settings.kv_bind') }}</dt>
+      <dd class="mono-cell">{{ about.web_host }}:{{ about.web_port }}</dd>
+    </dl>
+    <a class="btn btn--ghost" href="{{ url_for('pages.api_docs') }}">{{ t('nav.docs') }}</a>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll("[data-set-theme]").forEach((button) => {
+    button.addEventListener("click", () => {
+      window.LightShield.setTheme(button.dataset.setTheme, true);
+    });
+  });
+</script>
+{% endblock %}

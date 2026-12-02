@@ -1,0 +1,123 @@
+{% extends "base_app.html" %}
+{% block active_nav %}history{% endblock %}
+{% block title %}{{ t('app.history.title') }} - {{ t('common.brand') }}{% endblock %}
+{% block page_title %}{{ t('app.history.title') }}{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ t('app.history.subtitle') }}</p>{% endblock %}
+
+{% block content %}
+<section class="card card--flush history-card">
+  <div class="card-head">
+    <h2 class="card-title">{{ t('app.history.list_title') }}</h2>
+    <span class="card-head-note" id="history-count" aria-live="polite"></span>
+  </div>
+
+  <div class="history-filter" role="search" aria-label="{{ t('app.history.filter_aria') }}">
+    <div class="field">
+      <label class="field-label" for="history-type">{{ t('app.history.type') }}</label>
+      <select class="select" id="history-type" aria-controls="history-body">
+        <option value="">{{ t('common.all') }}</option>
+        <option value="scan">{{ t('app.history.type_scan') }}</option>
+        <option value="harden">{{ t('app.history.type_harden') }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="history-since">{{ t('app.history.since') }}</label>
+      <select class="select" id="history-since" aria-controls="history-body">
+        <option value="">{{ t('common.all') }}</option>
+        <option value="1">{{ t('app.history.since_1d') }}</option>
+        <option value="7">{{ t('app.history.since_7d') }}</option>
+        <option value="30">{{ t('app.history.since_30d') }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="history-keyword">{{ t('app.history.keyword') }}</label>
+      <input class="input" id="history-keyword" type="search" autocomplete="off"
+             placeholder="{{ t('app.history.keyword_ph') }}" aria-controls="history-body">
+    </div>
+  </div>
+
+  {% if records %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">{{ t('app.history.col_time') }}</th>
+        <th scope="col">{{ t('app.history.col_type') }}</th>
+        <th scope="col">{{ t('common.target') }}</th>
+        <th scope="col">{{ t('app.history.col_summary') }}</th>
+        <th scope="col">{{ t('app.history.col_report') }}</th>
+      </tr>
+    </thead>
+    <tbody id="history-body">
+      {% for item in records %}
+      <tr data-history-row
+          data-kind="{{ item.kind }}"
+          data-target="{{ item.target|default('') }}"
+          data-created="{{ item.created_at|default('') }}"
+          data-haystack="{{ (item.target|default('') ~ ' ' ~ item.scan_id ~ ' ' ~ item.kind)|lower }}">
+        <td class="mono-cell">{{ item.created_at|default("-") }}</td>
+        <td>
+          <span class="status-pill {% if item.kind == 'harden' %}is-warn{% else %}is-running{% endif %}">
+            {{ t('app.history.type_' ~ item.kind) }}
+          </span>
+        </td>
+        <td class="mono-cell">{{ item.target|default("-") }}</td>
+        <td>{{ item.summary|default("-") }}</td>
+        <td>
+          <a class="btn btn--ghost btn--sm" href="{{ url_for('pages.findings_page', scan_id=item.scan_id) }}">{{ t('app.history.col_report') }}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="findings-nomatch" id="history-nomatch" hidden>{{ t('dashboard.no_match') }}</p>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-state__icon" aria-hidden="true">◷</span>
+    <p class="empty-state-text">{{ t('dashboard.empty') }}</p>
+    <p class="field-hint">{{ t('dashboard.empty_hint') }}</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const rows = [...document.querySelectorAll("[data-history-row]")];
+  const typeSelect = document.getElementById("history-type");
+  const sinceSelect = document.getElementById("history-since");
+  const keywordInput = document.getElementById("history-keyword");
+  const countLabel = document.getElementById("history-count");
+  const noMatch = document.getElementById("history-nomatch");
+
+  function applyHistoryFilters() {
+    const kind = typeSelect?.value || "";
+    const sinceDays = Number(sinceSelect?.value || 0);
+    const keyword = (keywordInput?.value || "").trim().toLowerCase();
+    const cutoff = sinceDays > 0 ? Date.now() - sinceDays * 86400000 : null;
+
+    let visible = 0;
+    rows.forEach((row) => {
+      const kindOk = !kind || row.dataset.kind === kind;
+      const keywordOk = !keyword || (row.dataset.haystack || "").includes(keyword);
+      let timeOk = true;
+      if (cutoff) {
+        const stamp = Date.parse(row.dataset.created || "");
+        timeOk = Number.isNaN(stamp) ? true : stamp >= cutoff;
+      }
+      const show = kindOk && keywordOk && timeOk;
+      row.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    if (countLabel) {
+      countLabel.textContent = window.tf("dashboard.records_count", { visible: visible, total: rows.length });
+    }
+    if (noMatch) noMatch.hidden = visible > 0;
+  }
+
+  typeSelect?.addEventListener("change", applyHistoryFilters);
+  sinceSelect?.addEventListener("change", applyHistoryFilters);
+  keywordInput?.addEventListener("input", applyHistoryFilters);
+  applyHistoryFilters();
+</script>
+{% endblock %}

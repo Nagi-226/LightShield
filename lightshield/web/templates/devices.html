@@ -1,0 +1,115 @@
+{% extends "base_app.html" %}
+{% block active_nav %}devices{% endblock %}
+{% block title %}{{ t('app.devices.title') }} - {{ t('common.brand') }}{% endblock %}
+{% block page_title %}{{ t('app.devices.title') }}{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">{{ t('app.devices.subtitle') }}</p>{% endblock %}
+
+{% block content %}
+<div class="devices-grid">
+
+  {# ── 左：设备列表 ───────────────────────────────────── #}
+  <section class="card devices-list-card">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.devices.list_title') }}</h2>
+    </div>
+
+    {% if device %}
+    <ul class="devices-list">
+      <li class="device-item is-active">
+        <span class="device-item-dot" aria-hidden="true"></span>
+        <div class="device-item-body">
+          <span class="device-item-name">{{ device.model }}</span>
+          <span class="device-item-meta">{{ device.fw_version }} · {{ device.idf_version }}</span>
+        </div>
+      </li>
+    </ul>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-state__icon" aria-hidden="true">⌁</span>
+      <p class="empty-state-text">{{ t('app.devices.empty') }}</p>
+      <p class="field-hint">{{ t('app.devices.empty_hint') }}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  {# ── 右：安全基线 + 资源水位 ─────────────────────────── #}
+  <section class="card devices-detail-card">
+    {% if device %}
+    <div class="card-head">
+      <h2 class="card-title">{{ device.model }}</h2>
+      <span class="status-pill {% if summary.failing %}is-warn{% else %}is-ok{% endif %}">
+        {{ summary.label }}
+      </span>
+    </div>
+
+    <p class="devices-meta">
+      <span>{{ t('app.devices.fw') }} <strong class="mono-cell">{{ device.fw_version }}</strong></span>
+      <span>{{ t('app.devices.idf') }} <strong class="mono-cell">{{ device.idf_version }}</strong></span>
+      <span>{{ t('app.devices.last_seen') }} <strong class="mono-cell">12s</strong></span>
+    </p>
+
+    <h3 class="detail-subtitle">{{ t('app.devices.baseline_title') }}</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ t('app.devices.col_check') }}</th>
+          <th scope="col">{{ t('app.devices.col_result') }}</th>
+          <th scope="col">{{ t('app.devices.col_note') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.label }}</td>
+          <td>
+            {# 三态：pass=✓ / fail=✗ / na=—（不适用）。null 绝不能渲染成 ✓ #}
+            {% if row.state == 'pass' %}
+            <span class="status-pill is-ok" title="{{ t('app.devices.state_pass') }}">✓</span>
+            {% elif row.state == 'fail' %}
+            <span class="status-pill is-bad" title="{{ t('app.devices.state_fail') }}">✗</span>
+            {% else %}
+            <span class="status-pill is-running" title="{{ t('app.devices.state_na') }}">—</span>
+            {% endif %}
+          </td>
+          <td>{{ row.note if row.note else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3 class="detail-subtitle">{{ t('app.devices.resources_title') }}</h3>
+    <div class="device-resources">
+      <div class="device-resource">
+        <span class="device-resource-label">{{ t('app.devices.res_flash') }}</span>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="{{ flash_pct }}" aria-label="{{ t('app.devices.res_flash') }}">
+          <span class="progress__bar" style="--progress: {{ flash_pct }}%"></span>
+        </div>
+        <span class="device-resource-value mono-cell">{{ flash_used }} / {{ flash_slot }}</span>
+      </div>
+      <div class="device-resource">
+        <span class="device-resource-label">{{ t('app.devices.res_heap') }}</span>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="{{ heap_kib }}" aria-label="{{ t('app.devices.res_heap') }}">
+          <span class="progress__bar" style="--progress: {{ heap_kib }}%"></span>
+        </div>
+        <span class="device-resource-value mono-cell">{{ heap_kib }} KiB</span>
+      </div>
+      <div class="device-resource">
+        <span class="device-resource-label">{{ t('app.devices.res_psram') }}</span>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="{{ psram_kib }}" aria-label="{{ t('app.devices.res_psram') }}">
+          <span class="progress__bar" style="--progress: {{ psram_kib }}%"></span>
+        </div>
+        <span class="device-resource-value mono-cell">{{ psram_kib }} KiB</span>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-state__icon" aria-hidden="true">⌁</span>
+      <p class="empty-state-text">{{ t('app.devices.empty') }}</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

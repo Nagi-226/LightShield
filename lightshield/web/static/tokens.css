@@ -1,0 +1,74 @@
+:root, [data-theme="dark"] {
+  --bg-canvas: #0B1220;
+  --bg-surface: #121A2B;
+  --bg-surface-2: #1A2438;
+  --bg-overlay: #060A12;
+  --border-subtle: #24304A;
+  --border-strong: #33415C;
+
+  --text-primary: #E6EDF7;
+  --text-secondary: #9BAAC2;
+  --text-tertiary: #6B7C96;
+  --text-inverse: #0B1220;
+
+  --brand: #2DD4BF;
+  --brand-hover: #5EEAD4;
+  --brand-dim: rgba(45, 212, 191, 0.12);
+
+  --sev-critical: #F43F5E;
+  --sev-high: #FB923C;
+  --sev-medium: #FBBF24;
+  --sev-low: #38BDF8;
+  --sev-info: #94A3B8;
+
+  --ok: #34D399;
+  --warn: #FBBF24;
+  --danger: #F43F5E;
+
+  --font-sans: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+
+  --fs-display: 28px;
+  --fs-h1: 22px;
+  --fs-h2: 17px;
+  --fs-body: 14px;
+  --fs-sm: 13px;
+  --fs-xs: 12px;
+  --lh-display: 36px;
+  --lh-h1: 30px;
+  --lh-h2: 24px;
+  --lh-body: 22px;
+  --lh-sm: 20px;
+  --lh-xs: 18px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #F4F7FB;
+  --bg-surface: #FFFFFF;
+  --bg-surface-2: #EEF3F9;
+  --bg-overlay: rgba(11, 18, 32, 0.45);
+  --border-subtle: #DCE5F0;
+  --border-strong: #C2D0E2;
+  --text-primary: #16202F;
+  --text-secondary: #5A6B84;
+  --text-tertiary: #8494AB;
+  --text-inverse: #FFFFFF;
+  --brand: #0D9488;
+  --brand-hover: #0F766E;
+  --brand-dim: rgba(13, 148, 136, 0.10);
+}

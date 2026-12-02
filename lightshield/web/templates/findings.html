@@ -1,0 +1,227 @@
+{% extends "base_app.html" %}
+{% block active_nav %}findings{% endblock %}
+{% block title %}{{ t('app.findings.title') }} - {{ t('common.brand') }}{% endblock %}
+{% block page_title %}{{ t('app.findings.title') }}{% endblock %}
+{% block page_subtitle %}
+<p class="page-subtitle">
+  {% if scan_id %}{{ subtitle_scan }}
+  {% else %}{{ t('app.findings.subtitle_empty') }}{% endif %}
+</p>
+{% endblock %}
+{% block topbar_actions %}
+  {% if scan_id %}
+  <a class="btn btn--ghost" href="#" id="export-md-btn">{{ t('app.findings.export_md') }}</a>
+  <a class="btn btn--primary" href="#" id="export-pdf-btn">{{ t('report.download_pdf') }}</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if not scan_id %}
+<div class="empty-state empty-state--page">
+  <span class="empty-state__icon" aria-hidden="true">◇</span>
+  <p class="empty-state-text">{{ t('app.findings.no_scan') }}</p>
+  <a class="btn btn--primary" href="{{ url_for('pages.scan_page') }}">{{ t('app.overview.new_scan') }}</a>
+</div>
+{% else %}
+
+<div class="findings-grid">
+
+  {# ── 左：漏洞列表 60% ───────────────────────────────── #}
+  <section class="card card--flush findings-list-card">
+    <div class="card-head">
+      <h2 class="card-title">{{ t('app.findings.list_title') }}</h2>
+      <span class="card-head-note" id="findings-count" aria-live="polite"></span>
+    </div>
+
+    <div class="findings-filter" role="search" aria-label="{{ t('app.findings.filter_aria') }}">
+      <div class="field">
+        <label class="field-label" for="findings-keyword">{{ t('app.findings.keyword') }}</label>
+        <input class="input" id="findings-keyword" type="search" autocomplete="off"
+               placeholder="{{ t('app.findings.keyword_ph') }}" aria-controls="findings-groups">
+      </div>
+      <div class="field">
+        <label class="field-label" for="findings-type">{{ t('app.findings.type') }}</label>
+        <select class="select" id="findings-type" aria-controls="findings-groups">
+          <option value="">{{ t('common.all') }}</option>
+          {% for vt in vuln_types %}
+          <option value="{{ vt }}">{{ vt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <fieldset class="sev-filter">
+        <legend class="field-label">{{ t('app.findings.severity') }}</legend>
+        {% for band in severity_bands %}
+        <label class="sev-filter-item" for="sev-{{ band.key }}">
+          <input type="checkbox" id="sev-{{ band.key }}" value="{{ band.key }}" checked>
+          <span class="sev-badge sev-badge--{{ band.key }}">{{ band.label }}</span>
+          <span class="sev-filter-count">{{ band.count }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+    </div>
+
+    <div class="findings-groups" id="findings-groups">
+      {% for band in severity_bands %}
+      <details class="findings-group" data-severity="{{ band.key }}" {% if band.count %}open{% endif %}>
+        <summary class="findings-group-head">
+          <span class="sev-badge sev-badge--{{ band.key }}">{{ band.label }}</span>
+          <span class="findings-group-count">{{ band.count }}</span>
+        </summary>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('app.findings.col_title') }}</th>
+              <th scope="col">{{ t('app.findings.col_target') }}</th>
+              <th scope="col">{{ t('app.findings.col_type') }}</th>
+              <th scope="col">{{ t('app.findings.col_cve') }}</th>
+              <th scope="col">{{ t('app.findings.col_time') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in band['items'] %}
+            <tr data-finding-row
+                data-severity="{{ band.key }}"
+                data-type="{{ f.vuln_type }}"
+                data-haystack="{{ (f.title ~ ' ' ~ f.vuln_type ~ ' ' ~ (f.cve_id or '') ~ ' ' ~ target)|lower }}">
+              <td>
+                <button class="finding-title-btn" type="button" data-finding-index="{{ loop.index0 }}"
+                        data-finding-json='{{ f|tojson }}'>{{ f.title }}</button>
+              </td>
+              <td class="mono-cell">{{ target }}</td>
+              <td class="mono-cell">{{ f.vuln_type }}</td>
+              <td class="mono-cell">{% if f.cve_id %}{{ f.cve_id }}{% else %}—{% endif %}</td>
+              <td class="mono-cell">{{ f._time or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+      {% endfor %}
+      <p class="findings-nomatch" id="findings-nomatch" hidden>{{ t('dashboard.no_match') }}</p>
+    </div>
+  </section>
+
+  {# ── 右：详情侧栏 40% ───────────────────────────────── #}
+  <aside class="card findings-detail-card" aria-label="{{ t('app.findings.detail_aria') }}">
+    <div class="card-head">
+      <h2 class="card-title" id="finding-detail-title">{{ t('app.findings.detail_title') }}</h2>
+      <span class="sev-badge sev-badge--info" id="finding-detail-sev" hidden></span>
+    </div>
+
+    <div class="empty-state" id="finding-empty">
+      <span class="empty-state__icon" aria-hidden="true">◧</span>
+      <p class="empty-state-text">{{ t('app.findings.detail_empty') }}</p>
+    </div>
+
+    <div id="finding-detail" hidden>
+      <dl class="kv-list">
+        <dt>{{ t('app.findings.kv_type') }}</dt><dd class="mono-cell" id="kv-type">—</dd>
+        <dt>{{ t('app.findings.kv_severity') }}</dt><dd class="mono-cell" id="kv-severity">—</dd>
+        <dt>{{ t('app.findings.kv_url') }}</dt><dd class="mono-cell" id="kv-url">—</dd>
+        <dt>{{ t('app.findings.kv_parameter') }}</dt><dd class="mono-cell" id="kv-parameter">—</dd>
+        <dt>{{ t('app.findings.kv_cve') }}</dt><dd class="mono-cell" id="kv-cve">—</dd>
+        <dt>{{ t('app.findings.kv_cvss') }}</dt><dd class="mono-cell" id="kv-cvss">—</dd>
+      </dl>
+
+      <h3 class="detail-subtitle">{{ t('app.findings.evidence_title') }}</h3>
+      <pre class="code-block" id="finding-evidence">—</pre>
+
+      <h3 class="detail-subtitle">{{ t('app.findings.remediation_title') }}</h3>
+      <p class="detail-remediation" id="finding-remediation">—</p>
+    </div>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const rows = [...document.querySelectorAll("[data-finding-row]")];
+  const keywordInput = document.getElementById("findings-keyword");
+  const typeSelect = document.getElementById("findings-type");
+  const sevBoxes = [...document.querySelectorAll(".sev-filter-item input[type=checkbox]")];
+  const countLabel = document.getElementById("findings-count");
+  const noMatch = document.getElementById("findings-nomatch");
+  const detail = document.getElementById("finding-detail");
+  const detailEmpty = document.getElementById("finding-empty");
+  const detailTitle = document.getElementById("finding-detail-title");
+  const detailSev = document.getElementById("finding-detail-sev");
+
+  const SEV_LABEL = {
+    critical: "{{ t('report.sev_critical') }}",
+    high: "{{ t('report.sev_high') }}",
+    medium: "{{ t('report.sev_medium') }}",
+    low: "{{ t('report.sev_low') }}",
+    info: "{{ t('report.sev_info') }}",
+  };
+
+  function applyFilters() {
+    const keyword = (keywordInput?.value || "").trim().toLowerCase();
+    const type = typeSelect?.value || "";
+    const allowedSev = new Set(sevBoxes.filter((b) => b.checked).map((b) => b.value));
+
+    let visible = 0;
+    rows.forEach((row) => {
+      const sevOk = allowedSev.has(row.dataset.severity || "");
+      const typeOk = !type || row.dataset.type === type;
+      const keywordOk = !keyword || (row.dataset.haystack || "").includes(keyword);
+      const show = sevOk && typeOk && keywordOk;
+      row.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    if (countLabel) {
+      countLabel.textContent = window.tf("dashboard.records_count", { visible: visible, total: rows.length });
+    }
+    if (noMatch) noMatch.hidden = visible > 0;
+
+    // 隐藏掉整组空表
+    document.querySelectorAll(".findings-group").forEach((group) => {
+      const any = [...group.querySelectorAll("[data-finding-row]")].some((r) => !r.hidden);
+      group.hidden = !any;
+    });
+  }
+
+  function showDetail(button) {
+    let payload = {};
+    try {
+      payload = JSON.parse(button.dataset.findingJson || "{}");
+    } catch (_) {
+      payload = {};
+    }
+    const sev = payload.severity || "info";
+    detailTitle.textContent = payload.title || window.t("common.unknown");
+    detailSev.hidden = false;
+    detailSev.textContent = SEV_LABEL[sev] || sev;
+    detailSev.className = "sev-badge sev-badge--" + sev;
+
+    document.getElementById("kv-type").textContent = payload.vuln_type || "—";
+    document.getElementById("kv-severity").textContent = SEV_LABEL[sev] || sev;
+    document.getElementById("kv-url").textContent = payload.url || "—";
+    document.getElementById("kv-parameter").textContent = payload.parameter || "—";
+    document.getElementById("kv-cve").textContent = payload.cve_id || "—";
+    document.getElementById("kv-cvss").textContent = payload.cvss_score != null ? String(payload.cvss_score) : "—";
+    document.getElementById("finding-evidence").textContent = payload.evidence || "—";
+    document.getElementById("finding-remediation").textContent = payload.remediation || "—";
+
+    detail.hidden = false;
+    detailEmpty.hidden = true;
+  }
+
+  document.querySelectorAll(".finding-title-btn").forEach((button) => {
+    button.addEventListener("click", () => showDetail(button));
+  });
+
+  keywordInput?.addEventListener("input", applyFilters);
+  typeSelect?.addEventListener("change", applyFilters);
+  sevBoxes.forEach((box) => box.addEventListener("change", applyFilters));
+  applyFilters();
+
+  // 报告导出：复用既有 GET /api/report/<scan_id>
+  const scanId = "{{ scan_id }}";
+  const exportMd = document.getElementById("export-md-btn");
+  const exportPdf = document.getElementById("export-pdf-btn");
+  if (exportMd && scanId) exportMd.href = `/api/report/${encodeURIComponent(scanId)}?format=markdown`;
+  if (exportPdf && scanId) exportPdf.href = `/api/report/${encodeURIComponent(scanId)}?format=pdf`;
+</script>
+{% endblock %}

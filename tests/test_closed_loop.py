@@ -264,34 +264,107 @@ class TestApplyGates:
         assert result.execution is not None
         assert result.execution["status"] == "rejected"
 
-    @mock.patch.object(LightShieldCore, "run_vuln_scan")
-    @mock.patch("lightshield.rules.engine.RuleEngine.load_rules")
-    @mock.patch("lightshield.rules.engine.RuleEngine.recommend_hardening")
-    @mock.patch.object(LightShieldCore, "generate_hardening")
-    def test_apply_rejected_no_rollback(
-        self,
-        mock_gen,
-        mock_recommend,
-        mock_load,
-        mock_scan,
-    ):
-        """APPLY 缺少回滚脚本 → rejected。"""
-        core = LightShieldCore()
-        mock_scan.return_value = _scan_result("127.0.0.1", [_finding("high_risk_port", 22)])
-        mock_load.return_value = None
-        mock_recommend.return_value = [{"action": "block_port", "target": "22"}]
-        # 回滚路径设为 None
-        mock_gen.return_value = _harden_result(rollback_path=None)
+    def test_apply_rejected_when_script_missing(self, tmp_path):
+        """APPLY 前置 DRY_RUN 预检：脚本不存在 → rejected（错误含"脚本不存在"）。
 
-        result = core.run_harden_closed_loop(
-            target="127.0.0.1",
-            os_platform=OSPlatform.LINUX,
-            mode="apply",
-            confirm_ownership=True,
-            confirm_execute=True,
-        )
+        与 test_apply_rejected_no_rollback **必须分开**：
+        原用例把 script_path 硬编码成 POSIX 路径 ``/tmp/harden.sh``，在 Windows 上
+        该路径不存在 → 被护栏 0（DRY_RUN-first 预检）先挡下，**根本没走到回滚闸门**，
+        于是"回滚闸门"长期零覆盖。本用例把"脚本缺失"单独隔离出来。
+        """
+        core = LightShieldCore()
+        missing_script = tmp_path / "definitely_missing.sh"
+        rollback = tmp_path / "rollback.sh"
+        rollback.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+
+        with (
+            mock.patch.object(core, "run_vuln_scan") as mock_scan,
+            mock.patch("lightshield.rules.engine.RuleEngine.load_rules"),
+            mock.patch("lightshield.rules.engine.RuleEngine.recommend_hardening") as m_rec,
+            mock.patch.object(core, "generate_hardening") as m_gen,
+            # 强制走沙箱执行器分支，使 execute() 的真实脚本校验（_validate_script）
+            # 生效；否则 Docker 不可用时会返回 skipped（非阻塞）而放行到后续闸门。
+            mock.patch(
+                "lightshield.sandbox.docker_executor.DockerSandboxExecutor.is_available",
+                return_value=True,
+            ),
+        ):
+            mock_scan.return_value = _scan_result("127.0.0.1", [_finding("high_risk_port", 22)])
+            m_rec.return_value = [{"action": "block_port", "target": "22"}]
+            m_gen.return_value = _harden_result(
+                script_path=str(missing_script),
+                rollback_path=str(rollback),
+            )
+
+            result = core.run_harden_closed_loop(
+                target="127.0.0.1",
+                os_platform=OSPlatform.LINUX,
+                mode="apply",
+                confirm_ownership=True,
+                confirm_execute=True,
+            )
 
         assert result.overall == "failed"
+        assert result.execution is not None
+        assert result.execution["status"] == "rejected"
+        assert "脚本不存在" in result.execution["error"]
+        # 回滚脚本是存在的：拒绝原因必须只归因于脚本缺失这一个变量
+        assert "回滚" not in result.execution["error"]
+
+    def test_apply_rejected_no_rollback(self, tmp_path):
+        """APPLY 缺少回滚脚本 → rejected（错误含"回滚"）。
+
+        本用例**必须真的走到回滚闸门（护栏 2）**，否则断言的是别的分支。
+        为此：
+          1. script_path 指向一个**真实存在**的脚本文件（内容无害，不含 R1 关键字）；
+          2. mock 沙箱执行器的 DRY_RUN 返回成功（真实跑 Docker 既慢又依赖环境）；
+          3. 断言 execute() 被调用过 —— 证明 DRY_RUN 预检已通过、不是被它挡下的。
+        """
+        core = LightShieldCore()
+        script = tmp_path / "harden.sh"
+        script.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+
+        with (
+            mock.patch.object(core, "run_vuln_scan") as mock_scan,
+            mock.patch("lightshield.rules.engine.RuleEngine.load_rules"),
+            mock.patch("lightshield.rules.engine.RuleEngine.recommend_hardening") as m_rec,
+            mock.patch.object(core, "generate_hardening") as m_gen,
+            mock.patch(
+                "lightshield.sandbox.docker_executor.DockerSandboxExecutor.is_available",
+                return_value=True,
+            ),
+            mock.patch(
+                "lightshield.sandbox.docker_executor.DockerSandboxExecutor.execute",
+                return_value=ExecutionResult(
+                    status=ExecutionStatus.SUCCESS,
+                    script_path=str(script),
+                    sandbox="docker:mock",
+                    exit_code=0,
+                    stdout="ok",
+                    duration_seconds=0.01,
+                ),
+            ) as mock_exec,
+        ):
+            mock_scan.return_value = _scan_result("127.0.0.1", [_finding("high_risk_port", 22)])
+            m_rec.return_value = [{"action": "block_port", "target": "22"}]
+            # 只有回滚缺失这一个变量
+            m_gen.return_value = _harden_result(
+                script_path=str(script),
+                rollback_path=None,
+            )
+
+            result = core.run_harden_closed_loop(
+                target="127.0.0.1",
+                os_platform=OSPlatform.LINUX,
+                mode="apply",
+                confirm_ownership=True,
+                confirm_execute=True,
+            )
+
+        # 证明 DRY_RUN 预检真的执行过并成功 —— 否则拒绝可能来自它而不是回滚闸门
+        mock_exec.assert_called_once()
+        assert result.overall == "failed"
+        assert result.execution is not None
         assert result.execution["status"] == "rejected"
         assert "回滚" in result.execution["error"]
 
