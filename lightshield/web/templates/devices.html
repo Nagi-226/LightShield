@@ -54,7 +54,7 @@
     <p class="devices-meta">
       <span>{{ t('app.devices.fw') }} <strong class="mono-cell">{{ device.fw_version }}</strong></span>
       <span>{{ t('app.devices.idf') }} <strong class="mono-cell">{{ device.idf_version }}</strong></span>
-      <span>{{ t('app.devices.last_seen') }} <strong class="mono-cell">12s</strong></span>
+      <span>{{ t('app.devices.last_seen') }} <strong class="mono-cell">{{ last_seen if last_seen else '—' }}</strong></span>
     </p>
 
     <h3 class="detail-subtitle">{{ t('app.devices.baseline_title') }}</h3>

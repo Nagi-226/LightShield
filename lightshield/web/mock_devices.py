@@ -3,7 +3,7 @@
 数据来源说明
 ------------
 本文件只是**板端尚未接入时的示例数据**。真实链路已经打通：
-板端上报 JSON → ``lightshield.device.ingest.ingest_device_report()`` → ScanResult
+板端上报 JSON → ``lightshield.device.service.submit_device_report()`` → ScanResult
 → repository → ``/devices`` 页可见。
 
 因此：``/devices`` 页**优先读仓库里的真实上报**，读不到才回落到这里的示例数据。
@@ -35,6 +35,10 @@
       }
     }
 """
+
+# 示例数据：可被真实数据替换
+# 板端上报一旦入库（lightshield.device.service），/devices 页自动优先显示真实数据，
+# 本文件的示例只在仓库里还没有任何上报时兜底。
 
 from __future__ import annotations
 

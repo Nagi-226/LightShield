@@ -31,12 +31,15 @@ v0.0.52 桌面化页面重制（MiniMax 范围）
 
 from __future__ import annotations
 
+import contextlib
+from datetime import datetime
 from typing import Any
 from urllib.parse import urlparse
 
 from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
 
 from lightshield.device.ingest import latest_device_report, security_rows
+from lightshield.device.service import ingest_report_files, report_dir
 
 # 从**具体模块**导入，不要从包 `lightshield.repository` 导入名字：
 # 该包的 `__init__.py` 历史上只写了 `__all__` 而没有实际 import，
@@ -529,8 +532,12 @@ def devices_page():
     """设备页：板端安全基线自查。
 
     数据来源优先级：
-      1. **仓库里的真实板端上报**（经 ``lightshield.device.ingest`` 入库）；
+      1. **仓库里的真实板端上报**（经 ``lightshield.device.service`` 入库）；
       2. 仓库里没有上报时，回落到示例数据（``lightshield/web/mock_devices.py``）。
+
+    渲染前会先从**投递目录**（``LS_DEVICE_REPORT_DIR``，默认 ``data/device_reports``）
+    拉取还没接入的板端上报（幂等，失败不影响页面）—— 这是「板端 JSON → 页面可见」
+    这条链路上运行时的入口。
 
     三态判定（true→pass / false→fail / null→na）由 ingest 模块统一提供，
     示例数据与真实数据走同一条判定逻辑。
@@ -543,14 +550,34 @@ def devices_page():
     source = "mock"
     scan_id = ""
     device = mock_device_payload()["device"]
+    repo = None
     try:
         repo = get_repository("sqlite", db_url=config.db_url or "data/lightshield.db")
-        found = latest_device_report(repo)
     except Exception:  # 仓库不可用不应让整页 500
-        found = None
+        repo = None
+
+    if repo is not None:
+        # 拉取投递目录里还没接入的板端上报（幂等；失败不影响页面）
+        with contextlib.suppress(Exception):
+            ingest_report_files(repo, report_dir(config))
+
+    found = None
+    if repo is not None:
+        try:
+            found = latest_device_report(repo)
+        except Exception:  # 仓库读取异常不应让整页 500
+            found = None
     if found is not None:
         scan_id, device = found
         source = "real"
+
+    last_seen = ""
+    if source == "real" and repo is not None and scan_id:
+        try:
+            record = repo.get(scan_id) or {}
+        except Exception:  # 取不到入库时间不影响页面
+            record = {}
+        last_seen = _relative_age(record.get("created_at"))
 
     security = device.get("security") or {}
     resources = device.get("resources") or {}
@@ -584,9 +611,35 @@ def devices_page():
         flash_pct=flash_pct,
         heap_kib=round(heap_free / 1024.0, 1),
         psram_kib=round(psram_free / 1024.0, 1),
+        last_seen=last_seen,
         show_nav=True,
         username=session.get("user", "?"),
     )
+
+
+def _relative_age(created_at: Any) -> str:
+    """把入库时间算成「多久之前」的短文本（``12s`` / ``5m`` / ``2h`` / ``3d``）。
+
+    Args:
+        created_at: 仓库里的 ISO8601 入库时间；无法解析时返回空串。
+
+    Returns:
+        相对时间文本；解析不出来时返回空串（模板会显示「—」）。
+    """
+    if not isinstance(created_at, str) or not created_at.strip():
+        return ""
+    try:
+        moment = datetime.fromisoformat(created_at)
+    except ValueError:
+        return ""
+    seconds = (datetime.now() - moment).total_seconds()
+    if seconds < 60:
+        return f"{max(int(seconds), 0)}s"
+    if seconds < 3600:
+        return f"{int(seconds // 60)}m"
+    if seconds < 86400:
+        return f"{int(seconds // 3600)}h"
+    return f"{int(seconds // 86400)}d"
 
 
 def _fmt_bytes(value: int) -> str:

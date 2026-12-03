@@ -8,6 +8,53 @@ All notable changes to LightShield 轻盾 will be documented in this file.
 
 ---
 
+## [0.0.51] - 2026-07-08
+
+### Added
+
+- **债务清零报告**：`docs/audit-v051-debt-resolution.md`（13 LOW + 12 INFO 逐项处置记录）
+- **Codex 角色定义 7 个**：`.codex/agents/` 下 `backend-architect` / `code-reviewer` / `devops-automator` / `security-engineer` / `software-architect` / `technical-writer` / `threat-detection-engineer`
+- **v0.0.50–v0.0.60 迭代规划（修订版 v2）**：三阶段框架 + 六项硬约束修正（R2 ADR / 离线定义 / Nuclei 过滤 / WSGI 先于调优 / Kimi 改审不改编 / QoderWork 负载均衡），写入 `.guardrails/PROGRESS.md` / `CLAUDE.md` / `PROJECT_OVERVIEW.md`
+- **报告页风险严重度分布条**：`lightshield/web/templates/report.html` 新增 `severity-bar`（critical / high / medium / low / info 五段）+ 标签；`static/style.css` 双主题同步；中英 locale 各新增 7 键（`report.severity_distribution` / `report.sev_*` / `report.err_load`）
+
+### Fixed
+
+- **I-01**：VULN-015 描述与匹配正则对齐 —— `lightshield/rules/vuln_rules.json` 的「Nginx 1.18 之前」改为「1.x 版本特征（1.0–1.17）」
+- **INFO-001 / INFO-002**：`tests/test_web_closed_loop.py` 里硬编码的 JWT secret 与登录凭据补 test-only 说明注释
+
+### Changed
+
+- 版本号 0.0.49 → 0.0.51（`lightshield/__init__.py` + `pyproject.toml`）
+- 债务基线：0C / 0H / 0M / 13L / 12I → **0C / 0H / 0M / 0L / 0I**（8 项本次修复 + 15 项前序版本已修 + 2 项已知悉不修）
+- 质量基线：1001 passed / 0 fail / 1 skip；覆盖率 ~82.95%；门禁 12/12 全绿
+
+### 提交
+
+- `ea541cf` @ v0.0.50-pre：v0.0.50–v0.0.60 迭代规划 + 报告页前端设计刷新
+- `2455225` @ feat(v051)：全部债务清零 — 0C/0H/0M/0L/0I（tag `v0.0.51`）
+
+---
+
+## [0.0.50] - 2026-07-07
+
+### Added
+
+- **CodeBuddy 覆盖率 85% 冲刺任务派工**：`.cluster/tasks/pending/CODEBUDDY-v050-coverage.md`（任务书 + 验收口径）
+
+### Changed
+
+- **历史任务重新归档**：24 个 `reset` 回滚遗留的历史任务从 `.cluster/tasks/pending/` 移入 `.cluster/tasks/archive/`
+- `CLAUDE.md` / `CODEBUDDY.md` 与派工任务书同步
+
+### 提交
+
+- `95530ef` @ v0.0.50-prep：历史任务重新归档（reset 回滚遗留）
+- `4166971` @ v0.0.50：CodeBuddy 覆盖率 85% 任务派工 + CLAUDE.md 同步
+
+> ⚠️ 本版本**未发 tag**（仓库现存 tag 为 `v0.0.49` / `v0.0.51`）：覆盖率 85% 冲刺在 `.guardrails/PROGRESS.md` 中仍标 🟡 进行中，版本号在 `pyproject.toml` / `lightshield/__init__.py` 中此时仍是 `0.0.49`。
+
+---
+
 ## [0.0.46] - 2026-07-02
 
 ### Added
