@@ -5,7 +5,7 @@
 <p align="left">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.10+-brightgreen.svg" alt="Python 3.10+"></a>
-  <a href="https://github.com/Nagi-226/LightShield/actions"><img src="https://img.shields.io/badge/tests-798%20passed-brightgreen.svg" alt="Tests: 798 passed"></a>
+  <a href="https://github.com/Nagi-226/LightShield/actions"><img src="https://img.shields.io/badge/tests-1103%20passed-brightgreen.svg" alt="Tests: 1103 passed"></a>
   <a href="#"><img src="https://img.shields.io/badge/coverage-79.6%25-yellow.svg" alt="Coverage: 79.6%"></a>
   <a href="https://nmap.org/"><img src="https://img.shields.io/badge/Nmap-7.x+-blueviolet.svg" alt="Nmap 7.x+"></a>
   <a href="https://github.com/Nagi-226/LightShield"><img src="https://img.shields.io/badge/Version-0.0.51-orange.svg" alt="Version 0.0.51"></a>
@@ -164,7 +164,7 @@ LightShield/
 │   ├── web/              # Flask Web 仪表板（API + 页面 + i18n + CSRF）
 │   └── utils/            # 工具函数（校验 / 日志 / 常量 / 通知 / 归档）
 ├── scripts/              # 一键部署脚本
-├── tests/                # 单元测试（798 项，零失败）
+├── tests/                # 单元测试（1103 项，0 fail / 1 skip）
 ├── docs/                 # 用户文档
 ├── LICENSE               # MIT 许可证
 └── README.md             # 本文件

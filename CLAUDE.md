@@ -5,7 +5,7 @@
 > **集群模式**：本项目开启了多 Agent 开发集群，详见 `.cluster/CLUSTER.md`（含 🔭 §十 观察名单·Agent 候选技术储备）。
 > **护栏体系**：基于 Nagi Dev Guardrails v3.3 的六层防御架构（+ Goal Drift 防护），详见 `.guardrails/`。v1.3 十荣十耻 + 翻车模式 + 四问自检 + Goal Drift 五模式六反制 + 注意力管理 + 6 Agent 全分发。
 > **上次会话**：2026-07-16 — 🆕 CC 底层模型 DeepSeek-V4-Pro → **Opus 4.8**（原生模型·决策 #29）；集群文档全量同步（CLAUDE/CLUSTER/REVIEW_CHECKLIST/DECISION_LOG/PROGRESS/ZCODE/KIMI）；CC 扩权直做（复杂+安全关键实现）+ 评审矩阵同源盲区消除 + ZCode/Codex 措辞校准。（前次 2026-07-08：v0.0.50–v0.0.60 迭代规划 + 报告页前端刷新，测试 1001/0/1）
->   - 质量基线：**1001 tests** / 0 fail / 1 skip / 12 门禁全绿 / 覆盖率 ~82.95%
+>   - 质量基线：**1103 tests** / 0 fail / 1 skip / 12 门禁全绿 / 覆盖率 ~82.95%
 >   - 剩余债务：**0 CRITICAL / 0 HIGH / 0 MEDIUM / 0 LOW / 0 INFO** 🎉 全部清零
 >   - 债务清零报告：`docs/audit-v051-debt-resolution.md`
 >   - 当前 pending：CODEBUDDY-v050-coverage（覆盖率 85% 冲刺·已派工 CodeBuddy B）+ CB-ENV-001（基础设施）
