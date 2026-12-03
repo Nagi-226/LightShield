@@ -47,8 +47,8 @@
     <div class="field">
       <span class="field-label">{{ t('app.settings.theme_label') }}</span>
       <div class="theme-switch" role="group" aria-label="{{ t('app.settings.theme_label') }}">
-        <button class="btn btn--ghost" type="button" data-set-theme="dark">{{ t('nav.theme_dark') }}</button>
-        <button class="btn btn--ghost" type="button" data-set-theme="light">{{ t('nav.theme_light') }}</button>
+        <button class="btn btn--ghost" type="button" data-set-theme="dark" aria-pressed="false">{{ t('nav.theme_dark') }}</button>
+        <button class="btn btn--ghost" type="button" data-set-theme="light" aria-pressed="false">{{ t('nav.theme_light') }}</button>
       </div>
       <p class="field-hint">{{ t('app.settings.theme_hint') }}</p>
     </div>
@@ -87,10 +87,35 @@
 
 {% block scripts %}
 <script>
-  document.querySelectorAll("[data-set-theme]").forEach((button) => {
+  // 主题按钮的选中态：用 aria-pressed 表达「当前是哪个主题」，视觉交给 CSS
+  // （components.css 的 .theme-switch .btn[aria-pressed="true"]）。
+  // 不改 class、不另写 dataset —— 状态只有一个来源。
+  //
+  // 当前主题的读法：base_app.html 的 applyTheme() 在本页脚本之前已经跑过
+  // （applyTheme(currentPreferredTheme())），把 localStorage 里的显式选择
+  // 或系统偏好落到 document.documentElement.dataset.theme，所以直接读它即可。
+  const themeButtons = Array.from(document.querySelectorAll("[data-set-theme]"));
+
+  function syncThemeButtons() {
+    const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    themeButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.setTheme === current));
+    });
+  }
+
+  themeButtons.forEach((button) => {
     button.addEventListener("click", () => {
       window.LightShield.setTheme(button.dataset.setTheme, true);
+      syncThemeButtons();
     });
   });
+
+  // 侧边栏的主题开关也会改 data-theme —— 跟着同步，避免两处状态打架。
+  new MutationObserver(syncThemeButtons).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+
+  syncThemeButtons();
 </script>
 {% endblock %}

@@ -524,6 +524,26 @@
   background: var(--bg-surface-2);
 }
 
+/* 设置页 · 主题选中态：aria-pressed 表达状态，视觉 = 底色 + 边框 + 字重 + 阴影。
+   不只靠颜色：底色深浅、边框线、字重（600 → 700）、阴影四个通道同时变。 */
+.theme-switch .btn[aria-pressed="true"] {
+  color: var(--brand);
+  background: var(--brand-dim);
+  border-color: var(--brand);
+  font-weight: 700;
+  box-shadow: var(--shadow-1);
+}
+
+/* 设置页 · 语言选中态：作用域限定在 .lang-switch，不碰 .stepper 的 aria-current。
+   不只靠颜色：底色 + 字重 + 光晕（圆角药丸）三个通道。 */
+.lang-switch a[aria-current="true"] {
+  color: var(--brand);
+  background: var(--brand-dim);
+  font-weight: 700;
+  box-shadow: 0 0 0 var(--sp-1) var(--brand-dim);
+  border-radius: var(--radius-sm);
+}
+
 .btn--danger {
   color: var(--danger);
   background: transparent;
