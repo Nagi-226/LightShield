@@ -1,3 +1,0 @@
-[console_scripts]
-lightshield = lightshield.cli:main
-lightshield-desktop = lightshield.desktop:main
