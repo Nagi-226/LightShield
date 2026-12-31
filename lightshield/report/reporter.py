@@ -15,8 +15,10 @@ from datetime import datetime
 
 from lightshield.adapters.base import ScanResult, VulnFinding
 from lightshield.report.pdf_writer import PdfReportWriter
+from lightshield.report.sarif import sarif_to_json
 from lightshield.utils.constants import RiskLevel
 from lightshield.utils.logger import get_logger
+from lightshield.utils.redact import redact_findings, redact_scan_result
 
 
 class ReportGenerator:
@@ -54,17 +56,21 @@ class ReportGenerator:
             scan_result: 扫描结果
             findings: 所有漏洞发现（扫描器 + 规则引擎的汇总）
             harden_recommendations: 加固策略推荐
-            fmt: 输出格式 "markdown"、"text" 或 "pdf"
+            fmt: 输出格式 "markdown"、"text"、"pdf" 或 "sarif"
 
         Returns:
             报告全文
         """
+        safe_result = redact_scan_result(scan_result)
+        safe_findings = redact_findings(findings if findings is not None else safe_result.findings)
         if fmt == "pdf":
-            report = self._generate_pdf(scan_result, findings, harden_recommendations)
+            report = self._generate_pdf(safe_result, safe_findings, harden_recommendations)
+        elif fmt == "sarif":
+            report = sarif_to_json(safe_result, safe_findings)
         elif fmt == "text":
-            report = self._generate_text(scan_result, findings, harden_recommendations)
+            report = self._generate_text(safe_result, safe_findings, harden_recommendations)
         else:
-            report = self._generate_markdown(scan_result, findings, harden_recommendations)
+            report = self._generate_markdown(safe_result, safe_findings, harden_recommendations)
         self._logger.info(
             "report",
             f"报告已生成：target={scan_result.target} 格式={fmt} 长度={len(report)} 字",
@@ -353,7 +359,14 @@ class ReportGenerator:
             报告文件路径
         """
         report = self.generate(scan_result, findings, harden, fmt)
-        ext = ".pdf" if fmt == "pdf" else ".md" if fmt == "markdown" else ".txt"
+        if fmt == "pdf":
+            ext = ".pdf"
+        elif fmt == "sarif":
+            ext = ".sarif"
+        elif fmt == "markdown":
+            ext = ".md"
+        else:
+            ext = ".txt"
         return self.save(report, f"report-{datetime.now().strftime('%Y%m%d-%H%M%S')}{ext}")
 
 

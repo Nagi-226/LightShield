@@ -20,6 +20,8 @@ import threading
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
 
+from lightshield.utils.redact import redact_text
+
 # =============================================================================
 # 日志格式化
 # =============================================================================
@@ -65,6 +67,7 @@ class SensitiveDataFilter(logging.Filter):
         if hasattr(record, "msg") and isinstance(record.msg, str):
             for pattern, replacement in self._SENSITIVE_PATTERNS:
                 record.msg = pattern.sub(replacement, record.msg)
+            record.msg = redact_text(record.msg)
         return True
 
 

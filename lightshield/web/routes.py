@@ -257,7 +257,7 @@ def api_get_report(scan_id: str):
     """获取扫描报告。
 
     Query params:
-        format: "markdown"（默认）、"text" 或 "pdf"
+        format: "markdown"（默认）、"text"、"pdf" 或 "sarif"
 
     Response 200:
         报告内容 (Markdown/Text: text/plain; PDF: application/pdf)
@@ -285,7 +285,7 @@ def api_get_report(scan_id: str):
 
     # 生成报告
     fmt = request.args.get("format", "markdown")
-    if fmt not in ("markdown", "text", "pdf"):
+    if fmt not in ("markdown", "text", "pdf", "sarif"):
         fmt = "markdown"
 
     reporter = ReportGenerator(output_dir=config.report_output_dir)
@@ -301,6 +301,16 @@ def api_get_report(scan_id: str):
             {
                 "Content-Type": "application/pdf",
                 "Content-Disposition": f'attachment; filename="lightshield-{scan_id}.pdf"',
+            },
+        )
+
+    if fmt == "sarif":
+        return (
+            report,
+            200,
+            {
+                "Content-Type": "application/sarif+json; charset=utf-8",
+                "Content-Disposition": f'attachment; filename="lightshield-{scan_id}.sarif"',
             },
         )
 

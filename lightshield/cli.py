@@ -21,7 +21,9 @@ from lightshield.core import LightShieldCore
 from lightshield.report.reporter import ReportGenerator
 from lightshield.rules.engine import RuleEngine
 from lightshield.utils.constants import ScanStatus
+from lightshield.utils.local_target import is_local_scan_target
 from lightshield.utils.logger import get_logger
+from lightshield.utils.redact import redact_findings, redact_mapping
 from lightshield.utils.validator import TargetValidator
 
 DEFAULT_OUTPUT_DIR = "./reports"
@@ -44,6 +46,12 @@ def create_parser() -> argparse.ArgumentParser:
 
     harden_parser = subparsers.add_parser("harden", help="生成加固脚本（扫描 + 规则匹配 + 加固建议 + 脚本输出）")
     _add_harden_arguments(harden_parser)
+
+    sca_parser = subparsers.add_parser("sca", help="本地依赖供应链自检（默认离线）")
+    _add_local_scan_arguments(sca_parser, kind="sca")
+
+    secrets_parser = subparsers.add_parser("secrets", help="本地密钥/凭据泄露自检（完全离线）")
+    _add_local_scan_arguments(secrets_parser, kind="secrets")
 
     history_parser = subparsers.add_parser("history", help="查看扫描历史记录")
     history_parser.add_argument("target", nargs="?", help="按目标 IP/域名过滤（可选）")
@@ -77,6 +85,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "history":
         return run_history_command(args)
+
+    if args.command == "sca":
+        return run_local_scan_command(args, kind="sca")
+
+    if args.command == "secrets":
+        return run_local_scan_command(args, kind="secrets")
 
     if args.command == "serve":
         return run_serve_command(args)
@@ -150,30 +164,32 @@ def run_scan_command(args: argparse.Namespace) -> int:
             from lightshield.repository.base import get_repository
 
             repo = get_repository("sqlite", db_url="data/lightshield.db")
-            scan_dict = {
-                "scan_id": getattr(scan_result, "scan_id", None),
-                "target": scan_result.target,
-                "status": scan_result.status.value,
-                "ports": scan_result.ports,
-                "services": scan_result.services,
-                "os_info": scan_result.os_info,
-                "findings": [
-                    {
-                        "vuln_type": f.vuln_type,
-                        "severity": f.severity.value,
-                        "title": f.title,
-                        "description": f.description,
-                        "remediation": f.remediation,
-                        "port": f.port,
-                        "cve_id": f.cve_id,
-                        "cvss_score": f.cvss_score,
-                        "evidence": f.evidence,
-                    }
-                    for f in all_findings
-                ],
-                "error": scan_result.error,
-                "duration_seconds": scan_result.duration_seconds,
-            }
+            scan_dict = redact_mapping(
+                {
+                    "scan_id": getattr(scan_result, "scan_id", None),
+                    "target": scan_result.target,
+                    "status": scan_result.status.value,
+                    "ports": scan_result.ports,
+                    "services": scan_result.services,
+                    "os_info": scan_result.os_info,
+                    "findings": [
+                        {
+                            "vuln_type": f.vuln_type,
+                            "severity": f.severity.value,
+                            "title": f.title,
+                            "description": f.description,
+                            "remediation": f.remediation,
+                            "port": f.port,
+                            "cve_id": f.cve_id,
+                            "cvss_score": f.cvss_score,
+                            "evidence": f.evidence,
+                        }
+                        for f in all_findings
+                    ],
+                    "error": scan_result.error,
+                    "duration_seconds": scan_result.duration_seconds,
+                }
+            )
             scan_id = repo.save(scan_dict)
             print(f"[历史] 扫描已保存：{scan_id}")
         except Exception as exc:
@@ -369,6 +385,97 @@ def run_serve_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_local_scan_command(args: argparse.Namespace, kind: str) -> int:
+    """执行本地 SCA 或密钥自检。目标必须是自有项目目录。"""
+    target = args.target
+    if not is_local_scan_target(target):
+        print(f"[错误] 本地自检目标不合法：{target}")
+        print("请传入已存在的项目目录或依赖/源码文件路径。")
+        return 1
+
+    if not _ensure_ownership(target, args.confirm_ownership):
+        print("已取消扫描：未确认目标所有权。")
+        return 1
+
+    logger = get_logger(level="DEBUG" if args.verbose else "INFO")
+    logger.info("cli", f"启动 {kind}: target={target}")
+    print(f"LightShield 轻盾 v{__version__}")
+
+    try:
+        scan_result = _run_local_adapter(kind, target, args)
+        if scan_result.status == ScanStatus.FAILED:
+            print(f"[错误] 扫描失败：{scan_result.error or '未获得有效扫描结果'}")
+            return 1
+
+        findings = redact_findings(scan_result.findings)
+        scan_result.findings = findings
+        print(f"[发现] {len(findings)} 条（已脱敏）")
+        for index, finding in enumerate(findings[:20], 1):
+            print(f"  {index:>2d}. [{finding.severity.value}] {finding.title}")
+        if len(findings) > 20:
+            print(f"  ... 还有 {len(findings) - 20} 条，详见报告")
+
+        reporter = ReportGenerator(output_dir=args.output_dir)
+        report_path = reporter.generate_and_save(
+            scan_result,
+            findings=findings,
+            fmt=args.output_format,
+        )
+        _persist_local_scan(scan_result, findings, logger)
+        print(f"[完成] 报告已保存: {report_path}")
+        return 0
+    except KeyboardInterrupt:
+        print("\n已取消扫描。")
+        return 1
+    except Exception as exc:
+        print(f"[错误] 执行失败：{exc}")
+        if args.verbose:
+            raise
+        return 1
+
+
+def _run_local_adapter(kind: str, target: str, args: argparse.Namespace) -> ScanResult:
+    """按命令类型调用对应本地适配器。"""
+    if kind == "sca":
+        from lightshield.scanners.sca import ScaAdapter
+
+        return ScaAdapter().scan(
+            target,
+            osv_online=bool(getattr(args, "osv_online", False)),
+            sca_index=getattr(args, "sca_index", None),
+            kev_index=getattr(args, "kev_index", None),
+            epss_index=getattr(args, "epss_index", None),
+        )
+    from lightshield.scanners.secret_scanner import SecretScanAdapter
+
+    return SecretScanAdapter().scan(target)
+
+
+def _persist_local_scan(scan_result: ScanResult, findings: list[VulnFinding], logger: Any) -> None:
+    """将本地自检结果写入 SQLite；失败不影响主流程。"""
+    try:
+        from lightshield.repository.base import get_repository
+
+        repo = get_repository("sqlite", db_url="data/lightshield.db")
+        scan_dict = redact_mapping(
+            {
+                "scan_id": getattr(scan_result, "scan_id", None),
+                "target": scan_result.target,
+                "status": scan_result.status.value,
+                "ports": scan_result.ports,
+                "services": scan_result.services,
+                "os_info": scan_result.os_info,
+                "findings": [finding.to_dict() for finding in findings],
+                "error": scan_result.error,
+                "duration_seconds": scan_result.duration_seconds,
+            }
+        )
+        scan_id = repo.save(scan_dict)
+        print(f"[历史] 扫描已保存：{scan_id}")
+    except Exception as exc:
+        logger.warning("cli", f"历史保存失败（不影响扫描主流程）：{exc}")
+
+
 def run_history_command(args: argparse.Namespace) -> int:
     """执行 history 命令：查看扫描历史记录。"""
     from lightshield.repository.base import get_repository
@@ -485,7 +592,7 @@ def _add_harden_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("target", help="自有目标 IP、域名或 localhost")
     parser.add_argument(
         "--output-format",
-        choices=["markdown", "text", "pdf"],
+        choices=["markdown", "text", "pdf", "sarif"],
         default="markdown",
         help="报告格式，默认 markdown",
     )
@@ -530,12 +637,39 @@ def _add_harden_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--verbose", action="store_true", help="输出详细日志")
 
 
+def _add_local_scan_arguments(parser: argparse.ArgumentParser, kind: str) -> None:
+    """为 sca / secrets 子命令添加参数。"""
+    parser.add_argument("target", help="自有项目目录或清单/源码文件路径")
+    parser.add_argument(
+        "--output-format",
+        choices=["markdown", "text", "pdf", "sarif"],
+        default="markdown",
+        help="报告格式，默认 markdown",
+    )
+    parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR, help="报告输出目录，默认 ./reports")
+    parser.add_argument(
+        "--confirm-ownership",
+        action="store_true",
+        help="确认你拥有该本地项目或已获得明确授权",
+    )
+    parser.add_argument("--verbose", action="store_true", help="输出详细日志")
+    if kind == "sca":
+        parser.add_argument(
+            "--osv-online",
+            action="store_true",
+            help="显式开启后查询 OSV.dev（需要联网）；默认关闭，仅使用本地离线索引",
+        )
+        parser.add_argument("--sca-index", help="额外的本地漏洞索引 JSON 路径")
+        parser.add_argument("--kev-index", help="本地 CISA KEV 索引 JSON 路径")
+        parser.add_argument("--epss-index", help="本地 EPSS 索引 JSON 路径")
+
+
 def _add_scan_arguments(parser: argparse.ArgumentParser, default_scan_types: str) -> None:
     """为扫描类子命令添加通用参数。"""
     parser.add_argument("target", help="自有目标 IP、域名或 localhost")
     parser.add_argument(
         "--output-format",
-        choices=["markdown", "text", "pdf"],
+        choices=["markdown", "text", "pdf", "sarif"],
         default="markdown",
         help="报告格式，默认 markdown",
     )

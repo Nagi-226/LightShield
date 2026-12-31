@@ -388,6 +388,36 @@ lightshield serve
 
 ---
 
+## 本地供应链与密钥自检
+
+这两项针对自有项目目录，默认完全离线，不扫描公网目标。
+
+### `lightshield sca` — 依赖供应链自检
+
+```bash
+# 默认离线：只使用内置/本地索引
+lightshield sca ./my-project --confirm-ownership
+
+# 导出 SARIF
+lightshield sca ./my-project --confirm-ownership --output-format sarif
+
+# 显式开启后才查询 OSV.dev（需要联网）
+lightshield sca ./my-project --confirm-ownership --osv-online
+```
+
+支持解析 `requirements.txt`、`pyproject.toml`、`poetry.lock`、`package.json`、`package-lock.json`。结果按 KEV、严重度与 EPSS 排序，并给出升级建议；**不会自动修改项目文件**。
+
+### `lightshield secrets` — 密钥/凭据泄露自检
+
+```bash
+lightshield secrets ./my-project --confirm-ownership
+lightshield secrets ./my-project --confirm-ownership --output-format sarif
+```
+
+扫描会跳过 `.git`、`node_modules`、`__pycache__` 等目录，过滤 `example` / `changeme` / `xxx` 等占位符。命中的密钥在终端、报告、数据库和通知中一律脱敏。默认关闭任何对外活性校验。
+
+---
+
 ## 完整示例
 
 ```bash
