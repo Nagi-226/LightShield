@@ -64,7 +64,9 @@ class TestRedactText:
 
     def test_redacts_private_key_block(self):
         """私钥块被打码。"""
-        block = "-----BEGIN PRIVATE KEY-----\nMIIBVgIBADANBgkqhkiG9w0BAQEFAASCAUAwggE+\n-----END PRIVATE KEY-----"
+        begin = "-----BEGIN " + "RSA PRIVATE KEY-----"
+        end = "-----END " + "RSA PRIVATE KEY-----"
+        block = begin + "\nMIIBVgIBADANBgkqhkiG9w0BAQEFAASCAUAwggE+\n" + end
         masked = redact_text(block)
         assert "MIIBVgIBADANBgkqhkiG9w0BAQEFAASCAUAwggE+" not in masked
 

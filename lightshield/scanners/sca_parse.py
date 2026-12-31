@@ -362,7 +362,6 @@ def _stdlib_toml_loader() -> Any:
     return tomllib.load
 
 
-
 def parse_toml_lite(path: Path) -> dict[str, Any]:
     """轻量 TOML 子集解析，覆盖本模块需要的表、数组表与字符串。"""
     try:
