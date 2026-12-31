@@ -8,6 +8,17 @@ All notable changes to LightShield 轻盾 will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **本地依赖供应链自检（SCA）**：`lightshield sca <path>` 解析 `requirements.txt` / `pyproject.toml` / `poetry.lock` / `package.json` / `package-lock.json`，默认使用内置离线漏洞/KEV/EPSS 索引；仅 `--osv-online` 显式开启后才查询 OSV.dev。只输出升级建议，不改写用户项目文件。
+- **本地密钥/凭据泄露自检**：`lightshield secrets <path>` 采用 prefilter → matcher → scoring 流水线，默认关闭对外活性校验。
+- **统一脱敏管道**：命中密钥在 SQLite、日志、CLI/Web、Markdown/PDF/SARIF 与 Bark 通知前强制打码。
+- **SARIF v2.1.0 导出**：`--output-format sarif` 与 Web `format=sarif`。
+
+---
+
 ## [0.0.51] - 2026-07-08
 
 ### Added
