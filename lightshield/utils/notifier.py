@@ -30,6 +30,8 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
+from lightshield.utils.redact import redact_text
+
 # Bark API 端点
 BARK_API_URL = "https://api.day.app"
 
@@ -82,9 +84,9 @@ def send_bark_notification(
     if not bark_key or not bark_key.strip():
         return NotifyResult(success=False, message="未配置 Bark Key，跳过通知")
 
-    # 截断过长内容
-    safe_title = title[:_MAX_TITLE_LEN].strip()
-    safe_body = body[:_MAX_BODY_LEN].strip()
+    # 截断过长内容；外发前强制脱敏，避免通知通道落发明文密钥
+    safe_title = redact_text(title)[:_MAX_TITLE_LEN].strip()
+    safe_body = redact_text(body)[:_MAX_BODY_LEN].strip()
 
     # 构造 Bark URL（所有参数 URL 编码）
     url = (

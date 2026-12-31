@@ -29,6 +29,7 @@ from datetime import datetime
 
 from lightshield.repository.base import ScanRepository
 from lightshield.utils.logger import get_logger
+from lightshield.utils.redact import redact_mapping, redact_text
 
 
 class SqliteRepository(ScanRepository):
@@ -116,21 +117,22 @@ class SqliteRepository(ScanRepository):
         """
         scan_id = f"LS-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:8]}"
 
-        findings = result.get("findings", [])
-        cve_count = sum(1 for f in findings if f.get("cve_id"))
+        safe_result = redact_mapping(result)
+        findings = safe_result.get("findings", [])
+        cve_count = sum(1 for f in findings if isinstance(f, dict) and f.get("cve_id"))
 
         row = {
             "scan_id": scan_id,
-            "target": result.get("target", "unknown"),
-            "status": result.get("status", "unknown"),
-            "ports_count": len(result.get("ports", [])),
-            "services_count": len(result.get("services", [])),
+            "target": safe_result.get("target", "unknown"),
+            "status": safe_result.get("status", "unknown"),
+            "ports_count": len(safe_result.get("ports", [])),
+            "services_count": len(safe_result.get("services", [])),
             "findings_count": len(findings),
             "cve_count": cve_count,
-            "os_info": result.get("os_info"),
-            "error": result.get("error"),
-            "duration_seconds": result.get("duration_seconds", 0),
-            "raw_result": json.dumps(result, ensure_ascii=False),
+            "os_info": safe_result.get("os_info"),
+            "error": safe_result.get("error"),
+            "duration_seconds": safe_result.get("duration_seconds", 0),
+            "raw_result": json.dumps(safe_result, ensure_ascii=False),
             "created_at": datetime.now().isoformat(),
         }
 
@@ -161,7 +163,7 @@ class SqliteRepository(ScanRepository):
                 row = conn.execute("SELECT * FROM scans WHERE scan_id = ?", (scan_id,)).fetchone()
                 if row is None:
                     return None
-                return self._row_to_dict(row)
+                return self._redact_loaded(self._row_to_dict(row))
         except sqlite3.Error as e:
             self._logger.error("sqlite_repo", f"读取扫描失败: {e}")
             return None
@@ -177,7 +179,7 @@ class SqliteRepository(ScanRepository):
                        LIMIT ?""",
                     (target, limit),
                 ).fetchall()
-                return [self._row_to_dict(r) for r in rows]
+                return [self._redact_loaded(self._row_to_dict(r)) for r in rows]
         except sqlite3.Error as e:
             self._logger.error("sqlite_repo", f"查询扫描历史失败: {e}")
             return []
@@ -265,6 +267,15 @@ class SqliteRepository(ScanRepository):
             with contextlib.suppress(json.JSONDecodeError):
                 d["raw_result"] = json.loads(raw)
         return d
+
+    @staticmethod
+    def _redact_loaded(payload: dict) -> dict:
+        """读取历史记录时再次脱敏，防止旧库中残留明文。"""
+        redacted = redact_mapping(payload)
+        raw = redacted.get("raw_result")
+        if isinstance(raw, str):
+            redacted["raw_result"] = redact_text(raw)
+        return redacted
 
 
 # =============================================================================
