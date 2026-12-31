@@ -89,6 +89,7 @@ include = ["lightshield*"]
 [tool.setuptools.package-data]
 "lightshield" = [
     "rules/*.json",
+    "scanners/*.json",
     "nuclei-templates/*",
     "web/templates/*.html",
     "web/static/*.json",
